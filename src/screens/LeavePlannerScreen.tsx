@@ -13,7 +13,6 @@ import { getHolidayName } from "../utils/dayStatus";
 import { addDays, classesBetween, isoOf, project, untracked, TARGET } from "../utils/leavePlan";
 import DateField from "../components/DateField";
 import LoadingSpinner from "../components/LoadingSpinner";
-import PlusGate from "../components/PlusGate";
 
 const pretty = (iso: string) => {
   const [y, m, d] = iso.split("-").map(Number);
@@ -220,11 +219,7 @@ function Planner() {
 }
 
 export default function LeavePlannerScreen() {
-  return (
-    <PlusGate title="Leave planner" sub="Pick the days you’ll be away and see exactly where your attendance lands in every subject.">
-      <Planner />
-    </PlusGate>
-  );
+  return <Planner />;
 }
 
 const styles = StyleSheet.create({

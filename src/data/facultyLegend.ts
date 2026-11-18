@@ -38,11 +38,28 @@ const FACULTY_LEGEND: Record<string, string> = {
 const initialsKey = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '');
 const BY_EXACT = new Map<string, string>();
 const BY_LOOSE = new Map<string, string>();
-for (const [k, v] of Object.entries(FACULTY_LEGEND)) {
-  const name = v.trim();
-  BY_EXACT.set(k.trim().toUpperCase(), name);
-  const loose = initialsKey(k);
-  if (!BY_LOOSE.has(loose)) BY_LOOSE.set(loose, name);
+
+function build(map: Record<string, string>) {
+  BY_EXACT.clear();
+  BY_LOOSE.clear();
+  for (const [k, v] of Object.entries(map)) {
+    const name = String(v ?? '').trim();
+    if (!k.trim() || !name) continue;
+    BY_EXACT.set(k.trim().toUpperCase(), name);
+    const loose = initialsKey(k);
+    if (!BY_LOOSE.has(loose)) BY_LOOSE.set(loose, name);
+  }
+}
+build(FACULTY_LEGEND);
+
+export function applyLiveLegend(map: Record<string, unknown> | null | undefined) {
+  if (!map || !Object.keys(map).length) {
+    build(FACULTY_LEGEND);
+    return;
+  }
+  const next: Record<string, string> = {};
+  for (const [k, v] of Object.entries(map)) next[k] = String(v ?? '');
+  build(next);
 }
 
 export function lookupFacultyInitials(initials: string): string | undefined {

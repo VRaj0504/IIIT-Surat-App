@@ -1,6 +1,52 @@
 {
   "indexes": [
     {
+      "collectionGroup": "prepQuestions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "source",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "createdAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "prepQuestions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "source",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "free",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "createdAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "prepQuestions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "free",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "createdAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "clubEvents",
       "queryScope": "COLLECTION",
       "fields": [
@@ -204,6 +250,20 @@
         },
         {
           "fieldPath": "receivedAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "prepSeen",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "guest",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "last",
           "order": "DESCENDING"
         }
       ]

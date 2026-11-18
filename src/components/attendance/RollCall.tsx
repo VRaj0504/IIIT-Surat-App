@@ -36,6 +36,7 @@ export const RollCallCard = memo(function RollCallCard({
   onUndo,
   onRestPresent,
   onDuty,
+  bottomInset = 0,
 }: {
   students: RollStudent[];
   index: number;
@@ -45,6 +46,7 @@ export const RollCallCard = memo(function RollCallCard({
   onUndo: () => void;
   onRestPresent: () => void;
   onDuty?: Map<string, string>;
+  bottomInset?: number;
 }) {
   const { width } = useWindowDimensions();
   const s = students[index];
@@ -90,12 +92,12 @@ export const RollCallCard = memo(function RollCallCard({
   const scale = enter.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] });
 
   return (
-    <View>
+    <View style={{ paddingBottom: bottomInset }}>
       <View style={st.progressRow}>
         <Text style={st.progressText}>
           {index + 1} <Text style={st.progressOf}>of {total}</Text>
         </Text>
-        <Text style={st.progressAbsent}>{absentSoFar} absent</Text>
+        <Text style={[st.progressAbsent, absentSoFar === 0 && { color: colors.textSecondary }]}>{absentSoFar} absent</Text>
       </View>
       <View style={st.track}>
         <View style={[st.trackFill, { width: `${Math.round((index / total) * 100)}%` }]} />
@@ -142,9 +144,9 @@ export const RollCallCard = memo(function RollCallCard({
             {prev ? `Undo ${prev.name.split(" ")[0]} (${prevMark === "A" ? "A" : "P"})` : "Undo"}
           </Text>
         </TouchableOpacity>
-        <TouchableOpacity style={st.link} onPress={onRestPresent}>
-          <Ionicons name="checkmark-done" size={16} color={colors.primary} />
-          <Text style={st.linkText}>Rest present</Text>
+        <TouchableOpacity style={st.finish} onPress={onRestPresent} accessibilityRole="button" accessibilityLabel="Mark everyone left as present and review before saving">
+          <Text style={st.finishText}>Finish & save</Text>
+          <Ionicons name="arrow-forward" size={16} color={colors.onPrimary} />
         </TouchableOpacity>
       </View>
     </View>
@@ -153,40 +155,42 @@ export const RollCallCard = memo(function RollCallCard({
 
 const st = StyleSheet.create({
   duty: { marginTop: 6, fontSize: 12.5, fontWeight: "800", color: colors.tile.lilac.fg, backgroundColor: colors.tile.lilac.bg, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, overflow: "hidden", textAlign: "center" },
-  progressRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginTop: spacing.md },
-  progressText: { fontSize: 22, fontWeight: "800", color: colors.textPrimary },
+  progressRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginTop: spacing.sm },
+  progressText: { fontSize: 18, fontWeight: "800", color: colors.textPrimary },
   progressOf: { fontSize: 14, fontWeight: "600", color: colors.textSecondary },
   progressAbsent: { fontSize: 13, fontWeight: "700", color: colors.danger },
-  track: { height: 6, borderRadius: 3, backgroundColor: colors.border, marginTop: 8, overflow: "hidden" },
-  trackFill: { height: 6, borderRadius: 3, backgroundColor: colors.primary },
+  track: { height: 4, borderRadius: 2, backgroundColor: colors.border, marginTop: 6, overflow: "hidden" },
+  trackFill: { height: 4, borderRadius: 2, backgroundColor: colors.primary },
   card: {
-    marginTop: spacing.md,
+    marginTop: spacing.sm,
     backgroundColor: colors.surface,
-    borderRadius: 28,
-    paddingVertical: 24,
+    borderRadius: 24,
+    paddingVertical: 18,
     paddingHorizontal: spacing.lg,
     alignItems: "center",
     borderWidth: 1.5,
     borderColor: colors.border,
-    minHeight: 220,
+    minHeight: 180,
     justifyContent: "center",
   },
   stamp: { position: "absolute", top: 18, borderWidth: 3, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 2 },
   stampP: { left: 18, borderColor: colors.success, transform: [{ rotate: "-12deg" }] },
   stampA: { right: 18, borderColor: colors.danger, transform: [{ rotate: "12deg" }] },
   stampText: { fontSize: 18, fontWeight: "900", letterSpacing: 1.5 },
-  avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.primary + "18", alignItems: "center", justifyContent: "center" },
-  avatarText: { fontSize: 26, fontWeight: "800", color: colors.primary },
-  name: { marginTop: spacing.md, fontSize: 24, fontWeight: "800", color: colors.textPrimary, textAlign: "center" },
+  avatar: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.primary + "18", alignItems: "center", justifyContent: "center" },
+  avatarText: { fontSize: 20, fontWeight: "800", color: colors.primary },
+  name: { marginTop: spacing.sm, fontSize: 22, fontWeight: "800", color: colors.textPrimary, textAlign: "center" },
   reg: { marginTop: 6, fontSize: 15, fontWeight: "600", color: colors.textSecondary, letterSpacing: 0.5 },
   roll: { marginTop: 4, fontSize: 13, color: colors.textSecondary },
   swipeHint: { marginTop: spacing.sm, fontSize: 11, color: colors.textSecondary },
-  bigRow: { flexDirection: "row", gap: spacing.md, marginTop: spacing.lg },
-  big: { flex: 1, height: 88, borderRadius: 24, alignItems: "center", justifyContent: "center", gap: 2 },
+  bigRow: { flexDirection: "row", gap: spacing.md, marginTop: spacing.md },
+  big: { flex: 1, height: 80, borderRadius: 22, alignItems: "center", justifyContent: "center", gap: 2 },
   bigA: { backgroundColor: colors.danger + "14", borderWidth: 2, borderColor: colors.danger + "55" },
   bigP: { backgroundColor: colors.success },
   bigText: { fontSize: 16, fontWeight: "800" },
-  footRow: { flexDirection: "row", justifyContent: "space-between", marginTop: spacing.md, gap: spacing.md },
+  footRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: spacing.md, marginBottom: spacing.sm, gap: spacing.md },
+  finish: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 10, paddingHorizontal: 16, borderRadius: 999, backgroundColor: colors.primary },
+  finishText: { fontSize: 14, fontWeight: "800", color: colors.onPrimary },
   link: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 10, paddingHorizontal: 4, flexShrink: 1 },
   linkText: { fontSize: 14, fontWeight: "700", color: colors.primary },
 });

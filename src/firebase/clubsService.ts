@@ -15,6 +15,8 @@ import {
   arrayRemove,
 } from 'firebase/firestore';
 import { db } from './firestore';
+import { httpsCallable } from 'firebase/functions';
+import { functions } from './functionsClient';
 import { persisted } from './liveCache';
 import { hideBlocked } from './moderationService';
 
@@ -34,7 +36,14 @@ export type Club = {
   coreMembers?: ClubCoreMember[];
 };
 
-export type ClubCoreMember = { name: string; role: string };
+export type ClubCoreMember = { name: string; role: string; uid?: string | null; regNo?: string; branch?: string };
+
+export type StudentHit = { regNo: string; name: string; branch: string; section: string; uid: string | null };
+
+export async function findClubStudents(clubId: string, q: string): Promise<StudentHit[]> {
+  const res = await httpsCallable<{ clubId: string; q: string }, { rows: StudentHit[] }>(functions, 'clubFindStudent')({ clubId, q });
+  return res.data.rows ?? [];
+}
 
 export const CORE_ROLES = [
   "Co-lead",
@@ -51,10 +60,17 @@ export const CORE_ROLES = [
 
 export async function updateClubCoreMembers(clubId: string, members: ClubCoreMember[]): Promise<void> {
   const clean = members
-    .map((m) => ({ name: m.name.trim(), role: m.role.trim() || "Core member" }))
+    .map((m) => ({
+      name: m.name.trim(),
+      role: m.role.trim() || "Core member",
+      ...(m.uid ? { uid: m.uid } : {}),
+      ...(m.regNo ? { regNo: m.regNo } : {}),
+      ...(m.branch ? { branch: m.branch } : {}),
+    }))
     .filter((m) => m.name)
     .slice(0, 20);
-  await updateDoc(doc(db, CLUBS_COLLECTION, clubId), { coreMembers: clean });
+  const coreMemberUids = Array.from(new Set(clean.map((m) => m.uid).filter((u): u is string => !!u)));
+  await updateDoc(doc(db, CLUBS_COLLECTION, clubId), { coreMembers: clean, coreMemberUids });
 }
 
 export function formatClubLeads(club: Club): string {
@@ -76,6 +92,7 @@ export type ClubEvent = {
   createdBy: string;
   createdByName: string;
   createdAt: Timestamp | null;
+  formId?: string | null;
 };
 
 export const EVENT_CATEGORIES = ["Workshop", "Talk / Seminar", "Competition", "Hackathon", "Cultural", "Sports", "Meetup", "Other"] as const;
@@ -157,6 +174,22 @@ export async function claimPendingClubLead(uid: string, email: string): Promise<
   );
 }
 
+export function subscribeToMyClubs(uid: string, onUpdate: (clubs: { club: Club; role: string }[]) => void): () => void {
+  const q = query(collection(db, CLUBS_COLLECTION), where('coreMemberUids', 'array-contains', uid));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list = snap.docs.map((d) => {
+        const club = { id: d.id, ...(d.data() as Omit<Club, 'id'>) };
+        const role = club.coreMembers?.find((m) => m.uid === uid)?.role ?? 'Member';
+        return { club, role };
+      });
+      onUpdate(list.sort((a, b) => a.club.name.localeCompare(b.club.name)));
+    },
+    () => onUpdate([]),
+  );
+}
+
 export function subscribeToClubs(onUpdate: (clubs: Club[]) => void): () => void {
   const q = query(collection(db, CLUBS_COLLECTION), orderBy('name'));
   return persisted('clubs', (onUpdate, fail) => onSnapshot(q, (snapshot) => {
@@ -177,9 +210,10 @@ export async function createEvent(
   link: string,
   createdBy: string,
   createdByName: string,
-  extra: { venue?: string | null; category?: string | null } = {}
+  extra: { venue?: string | null; category?: string | null; formId?: string | null } = {}
 ): Promise<void> {
   await addDoc(collection(db, EVENTS_COLLECTION), {
+    formId: extra.formId || null,
     clubId,
     clubName,
     title,
@@ -200,9 +234,10 @@ export async function updateEvent(
   description: string,
   dateTime: Date,
   link: string,
-  extra: { venue?: string | null; category?: string | null } = {}
+  extra: { venue?: string | null; category?: string | null; formId?: string | null } = {}
 ): Promise<void> {
   await updateDoc(doc(db, EVENTS_COLLECTION, eventId), {
+    formId: extra.formId || null,
     title,
     description,
     dateTime: Timestamp.fromDate(dateTime),

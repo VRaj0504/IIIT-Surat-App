@@ -1,6 +1,7 @@
 import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { db } from './firestore';
 import { persisted } from './liveCache';
+import { pickScheme } from '../utils/curriculumScheme';
 
 export type CurriculumSubject = {
   code: string;
@@ -20,11 +21,12 @@ export function subscribeToCurriculum(
     where('semester', '==', semester)
   );
 
-  return persisted(`curr:${branch}:${semester}`, (onUpdate, fail) => onSnapshot(q, (snapshot) => {
-    const subjects: CurriculumSubject[] = snapshot.docs.map((docSnap) => {
-      const data = docSnap.data();
-      return { code: data.code, name: data.name, credits: data.credits };
-    });
+  return persisted(`curr2:${branch}:${semester}`, (onUpdate, fail) => onSnapshot(q, (snapshot) => {
+    const subjects: CurriculumSubject[] = pickScheme(snapshot.docs.map((d) => d.data()), semester).map((data) => ({
+      code: data.code,
+      name: data.name,
+      credits: data.credits,
+    }));
     onUpdate(subjects);
   }, () => fail([])), onUpdate);
 }

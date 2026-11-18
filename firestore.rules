@@ -39,6 +39,11 @@ service cloud.firestore {
       return isAdmin() || isFaculty();
     }
 
+    function isTimetableEditor() {
+      return isTeachingFaculty() &&
+        get(/databases/$(database)/documents/allowlist/$(myEmail())).data.get('canEditTimetables', false) == true;
+    }
+
     function verifiedInstituteEmail() {
       return request.auth != null &&
         request.auth.token.email_verified == true &&
@@ -288,6 +293,31 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    function isClubManager(clubId) {
+      let c = get(/databases/$(database)/documents/clubs/$(clubId)).data;
+      return isAdmin() || isFaculty() || (isMember() && (
+        c.get('leadUid', null) == request.auth.uid ||
+        (c.get('leadEmail', null) is string && c.leadEmail.lower() == myEmail()) ||
+        myEmail() in c.get('additionalLeadEmails', [])
+      ));
+    }
+
+    match /clubForms/{formId} {
+      allow read: if isMember();
+      allow write: if false;
+
+      match /formResponses/{uid} {
+        allow read: if (signedIn() && uid == request.auth.uid) ||
+          isClubManager(get(/databases/$(database)/documents/clubForms/$(formId)).data.clubId);
+        allow write: if false;
+      }
+    }
+
+    match /formRegistrations/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
     match /clubEvents/{eventId} {
       allow read: if isMember();
       allow create: if isAdmin() || (request.auth != null &&
@@ -356,7 +386,20 @@ service cloud.firestore {
 
     match /timetable/{docId} {
       allow read: if isMember();
-      allow write: if isAdmin() || isTeachingFaculty();
+      allow write: if isAdmin() || isTimetableEditor();
+    }
+
+    match /adminLog/{id} {
+      allow read, write: if false;
+    }
+
+    match /adminMeta/{id} {
+      allow read, write: if false;
+    }
+
+    match /facultyTimetables/{key} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
     }
 
     match /supportRequests/{docId} {
@@ -793,6 +836,27 @@ service cloud.firestore {
     }
 
     // ---------- Company Prep website ----------
+    function isPrepUser() {
+      return isMember() || (signedIn() && request.auth.token.email_verified == true &&
+        exists(/databases/$(database)/documents/prepUsers/$(request.auth.uid)));
+    }
+
+    match /prepUsers/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid && request.auth.token.email_verified == true &&
+        request.resource.data.keys().hasOnly(['name', 'email', 'college', 'gradYear', 'createdAt']) &&
+        request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 80 &&
+        request.resource.data.email == request.auth.token.email &&
+        request.resource.data.college is string && request.resource.data.college.size() >= 2 && request.resource.data.college.size() <= 120 &&
+        request.resource.data.gradYear is int && request.resource.data.gradYear >= 2015 && request.resource.data.gradYear <= 2040 &&
+        request.resource.data.createdAt == request.time;
+      allow update: if signedIn() && request.auth.uid == uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'college']) &&
+        request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 80 &&
+        request.resource.data.college is string && request.resource.data.college.size() >= 2 && request.resource.data.college.size() <= 120;
+      allow delete: if false;
+    }
+
     function isPrepReviewer() {
       return isAdmin() || (isMember() && exists(/databases/$(database)/documents/prepReviewers/$(request.auth.uid)));
     }
@@ -806,7 +870,7 @@ service cloud.firestore {
     }
 
     match /config/prep {
-      allow read: if isMember();
+      allow read: if isPrepUser();
       allow write: if isAdmin();
     }
 
@@ -816,7 +880,7 @@ service cloud.firestore {
     }
 
     match /prepCompanies/{slug} {
-      allow read: if isMember();
+      allow read: if isPrepUser();
       allow create, update: if isPrepReviewer() &&
         request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80 &&
         request.resource.data.category is string;
@@ -824,7 +888,8 @@ service cloud.firestore {
     }
 
     match /prepQuestions/{qid} {
-      allow read: if isMember();
+      allow read: if isPrepUser() && (isMember() || resource.data.source == 'community') &&
+        (prepOpen() || isPrepReviewer() || resource.data.free == true);
       allow create, update: if isPrepReviewer() &&
         request.resource.data.companySlug is string &&
         request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150 &&
@@ -833,7 +898,7 @@ service cloud.firestore {
       allow delete: if isPrepReviewer();
     }
 
-    // Summary in the contributor's words. First 3 campus questions per company are free; the rest follow prepOpen().
+    // Summary in the contributor's words. First 5 questions per company are free; the rest follow prepOpen().
     match /prepQuestionDetails/{qid} {
       allow get: if isMember() && (resource.data.get('free', false) == true || prepOpen() || isPrepReviewer());
       allow list: if isPrepReviewer();
@@ -868,19 +933,20 @@ service cloud.firestore {
 
     match /prepProgress/{uid} {
       allow read, delete: if signedIn() && request.auth.uid == uid;
-      allow create, update: if isMember() && request.auth.uid == uid &&
-        request.resource.data.keys().hasOnly(['solved', 'starred', 'updatedAt']) &&
+      allow create, update: if isPrepUser() && request.auth.uid == uid &&
+        request.resource.data.keys().hasOnly(['solved', 'starred', 'reviews', 'updatedAt']) &&
         request.resource.data.get('solved', {}) is map && request.resource.data.get('solved', {}).size() <= 5000 &&
+        request.resource.data.get('reviews', {}) is map && request.resource.data.get('reviews', {}).size() <= 5000 &&
         request.resource.data.get('starred', {}) is map && request.resource.data.get('starred', {}).size() <= 2000;
     }
 
     // Leaderboard row. Scores are written by the prepLeaderboard function; the owner may only set a Codeforces handle.
     match /prepProfiles/{uid} {
-      allow read: if isMember();
-      allow create: if isMember() && request.auth.uid == uid &&
+      allow read: if isPrepUser();
+      allow create: if isPrepUser() && request.auth.uid == uid &&
         request.resource.data.keys().hasOnly(['cfHandle']) &&
         request.resource.data.cfHandle is string && request.resource.data.cfHandle.matches('^[A-Za-z0-9_.-]{0,24}$');
-      allow update: if isMember() && request.auth.uid == uid &&
+      allow update: if isPrepUser() && request.auth.uid == uid &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cfHandle']) &&
         request.resource.data.cfHandle is string && request.resource.data.cfHandle.matches('^[A-Za-z0-9_.-]{0,24}$');
     }
@@ -888,7 +954,7 @@ service cloud.firestore {
     // Roadmap settings and the study groups a student has joined. Private to the owner.
     match /prepSettings/{uid} {
       allow read, delete: if signedIn() && request.auth.uid == uid;
-      allow create, update: if isMember() && request.auth.uid == uid &&
+      allow create, update: if isPrepUser() && request.auth.uid == uid &&
         request.resource.data.keys().hasOnly(['roadmap', 'groups', 'updatedAt']) &&
         request.resource.data.get('roadmap', {}) is map &&
         request.resource.data.get('groups', []) is list && request.resource.data.get('groups', []).size() <= 10;
@@ -896,14 +962,14 @@ service cloud.firestore {
 
     // Study group, joined with its code (the document id). Members may only add or remove themselves.
     match /prepGroups/{code} {
-      allow get: if isMember();
+      allow get: if isPrepUser();
       allow list: if false;
-      allow create: if isMember() &&
+      allow create: if isPrepUser() &&
         request.resource.data.keys().hasOnly(['name', 'ownerUid', 'members', 'createdAt']) &&
         request.resource.data.ownerUid == request.auth.uid &&
         request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 40 &&
         request.resource.data.members.keys().hasOnly([request.auth.uid]);
-      allow update: if isMember() &&
+      allow update: if isPrepUser() &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members']) &&
         request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([request.auth.uid]) &&
         request.resource.data.members.size() <= 30;
@@ -911,21 +977,125 @@ service cloud.firestore {
     }
 
     // Personal notes on problems. Private to the owner.
+    match /prepLab/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if isPrepUser() && request.auth.uid == uid &&
+        request.resource.data.keys().hasOnly(['runs', 'updatedAt']) &&
+        request.resource.data.runs is map && request.resource.data.runs.size() <= 30;
+    }
+
+    match /prepMocks/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if isPrepUser() && request.auth.uid == uid &&
+        request.resource.data.keys().hasOnly(['active', 'history', 'updatedAt']) &&
+        (request.resource.data.active == null || request.resource.data.active is map) &&
+        request.resource.data.history is list && request.resource.data.history.size() <= 20;
+    }
+
+    function isOrganiser() {
+      return isMember() && (exists(/databases/$(database)/documents/organisers/$(request.auth.uid)) || isAdmin());
+    }
+
+    match /prepSeen/{uid} {
+      allow read, write: if false;
+    }
+
+    match /prepDaily/{day} {
+      allow read, write: if false;
+    }
+
+    match /cfLibrary/{id} {
+      allow read: if isOrganiser();
+      allow write: if false;
+    }
+
+    match /cfLibraryMeta/{id} {
+      allow read: if isOrganiser();
+      allow write: if false;
+    }
+
+    match /organisers/{uid} {
+      allow read: if isMember();
+      allow write: if isAdmin();
+    }
+
+    match /contests/{cid} {
+      function contest() {
+        return get(/databases/$(database)/documents/contests/$(cid)).data;
+      }
+      function runsIt() {
+        return isAdmin() || (isOrganiser() && contest().organiserUid == request.auth.uid);
+      }
+      allow read: if (isMember() && (resource.data.get('published', false) == true || resource.data.organiserUid == request.auth.uid || isAdmin())) ||
+        (isPrepUser() && resource.data.published == true && resource.data.openToAll == true);
+      allow create: if isOrganiser() && request.resource.data.organiserUid == request.auth.uid;
+      allow update: if (isOrganiser() && resource.data.organiserUid == request.auth.uid && request.resource.data.organiserUid == request.auth.uid) || isAdmin();
+      allow delete: if (isOrganiser() && resource.data.organiserUid == request.auth.uid) || isAdmin();
+
+      match /problems/{pid} {
+        allow read: if isPrepUser() && (runsIt() || (contest().get('published', false) == true && request.time >= contest().startAt && (isMember() || contest().get('openToAll', false) == true)));
+        allow write: if runsIt();
+      }
+      match /cases/{id} {
+        allow read, write: if runsIt();
+      }
+      match /kits/{pid} {
+        allow read, write: if runsIt();
+      }
+      match /credits/{pid} {
+        allow read: if runsIt() || (isPrepUser() && contest().get('published', false) == true && (isMember() || contest().get('openToAll', false) == true) && request.time > contest().startAt + duration.value(contest().durationMin, 'm'));
+        allow write: if runsIt();
+      }
+      match /entries/{uid} {
+        allow read: if isPrepUser() && (request.auth.uid == uid || runsIt());
+        allow write: if false;
+      }
+      match /board/{uid} {
+        allow read: if isPrepUser() && ((contest().get('published', false) == true && (isMember() || contest().get('openToAll', false) == true)) || runsIt());
+        allow write: if false;
+      }
+      match /subs/{sid} {
+        allow read: if isPrepUser() && (resource.data.uid == request.auth.uid || runsIt());
+        allow write: if false;
+      }
+      match /flags/{id} {
+        allow read: if runsIt();
+        allow write: if false;
+      }
+    }
+
+    match /labRounds/{id} {
+      allow read: if isPrepUser() && (resource.data.get('published', false) == true || resource.data.authorUid == request.auth.uid || isAdmin());
+      allow create: if isOrganiser() && request.resource.data.authorUid == request.auth.uid;
+      allow update: if isOrganiser() && resource.data.authorUid == request.auth.uid && request.resource.data.authorUid == request.auth.uid;
+      allow delete: if (isOrganiser() && resource.data.authorUid == request.auth.uid) || isAdmin();
+    }
+
+    match /labRoundTests/{id} {
+      allow read: if isPrepUser() && (get(/databases/$(database)/documents/labRounds/$(id)).data.get('published', false) == true || get(/databases/$(database)/documents/labRounds/$(id)).data.authorUid == request.auth.uid);
+      allow write: if isOrganiser() && getAfter(/databases/$(database)/documents/labRounds/$(id)).data.authorUid == request.auth.uid;
+    }
+
+    match /labSecrets/{id} {
+      allow read: if isOrganiser() && get(/databases/$(database)/documents/labRounds/$(id)).data.authorUid == request.auth.uid;
+      allow write: if isOrganiser() && getAfter(/databases/$(database)/documents/labRounds/$(id)).data.authorUid == request.auth.uid;
+    }
+
     match /prepNotes/{uid} {
       allow read, delete: if signedIn() && request.auth.uid == uid;
-      allow create, update: if isMember() && request.auth.uid == uid &&
+      allow create, update: if isPrepUser() && request.auth.uid == uid &&
         request.resource.data.keys().hasOnly(['notes', 'updatedAt']) &&
         request.resource.data.notes is map && request.resource.data.notes.size() <= 600;
     }
 
     // CP ladder and contest calendar, refreshed from the public Codeforces API (weekly function, or an admin's browser).
     match /prepLadder/{docId} {
-      allow read: if isMember();
+      allow read: if isPrepUser();
       allow write: if isPrepReviewer();
     }
 
     match /prepContributors/{uid} {
-      allow read: if isMember();
+      allow read: if isPrepUser();
       allow write: if false;
     }
 
@@ -938,8 +1108,13 @@ service cloud.firestore {
         request.resource.data.blocked.size() <= 300;
     }
 
+    match /sheetLinks/{id} {
+      allow read: if isAdmin() || (isStaff() && resource.data.ownerUid == request.auth.uid);
+      allow write: if false;
+    }
+
     match /plusConfig/{docId} {
-      allow read: if isMember();
+      allow read: if true;
       allow write: if false;
     }
 

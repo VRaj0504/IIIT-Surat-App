@@ -12,6 +12,7 @@ export type PushTarget = { name: string; params?: Record<string, unknown> };
 
 function fromScreen(screen: string, data: Record<string, unknown>): PushTarget | null {
   if (TAB_SCREENS.has(screen)) return { name: "Tabs", params: { screen } };
+  if (screen === "FormFill" && typeof data.formId === "string") return { name: "FormFill", params: { formId: data.formId } };
   if (screen === "ClubDetail") {
     return typeof data.clubId === "string" ? { name: "ClubDetail", params: { clubId: data.clubId, clubName: String(data.clubName ?? "Club") } } : { name: "Events" };
   }

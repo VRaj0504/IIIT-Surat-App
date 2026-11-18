@@ -29,6 +29,7 @@ import { openSafeUrl } from "../utils/safeLink";
 import { KeyboardAwareScrollView } from "../components/KeyboardAware";
 import ClubGlyph from "../components/ClubGlyph";
 import ClubCoreTeam from "../components/ClubCoreTeam";
+import { ClubForm, Registration, STATUS_LABEL, formState, isAccepting, subscribeToClubForms, subscribeToMyRegistrations } from "../firebase/clubFormsService";
 import ContentMenu from "../components/ContentMenu";
 import { COLLEGE_EMAIL_DOMAIN } from "../config/college";
 
@@ -82,6 +83,14 @@ function ClubDetailScreenInner() {
   const [revoking, setRevoking] = useState(false);
   const [manageError, setManageError] = useState<string | null>(null);
   const [seededForClubId, setSeededForClubId] = useState<string | null>(null);
+  const [forms, setForms] = useState<ClubForm[]>([]);
+  const [myRegs, setMyRegs] = useState<Record<string, Registration>>({});
+
+  useEffect(() => subscribeToClubForms(clubId, setForms), [clubId]);
+  useEffect(() => {
+    if (!user) return;
+    return subscribeToMyRegistrations(user.uid, (list) => setMyRegs(Object.fromEntries(list.map((r) => [r.formId, r]))));
+  }, [user]);
 
   useEffect(() => {
     const unsubscribe = subscribeToClubs((clubs) => {
@@ -262,6 +271,49 @@ function ClubDetailScreenInner() {
 
         {club && <ClubCoreTeam club={club} canEdit={canPost} />}
 
+        {(canPost || forms.some((f) => isAccepting(f) || myRegs[f.id])) && (
+          <Section
+            title={canPost ? "Forms" : "Open forms"}
+            right={
+              canPost ? (
+                <TouchableOpacity onPress={() => navigation.navigate("FormBuilder", { clubId, clubName })} hitSlop={8}>
+                  <Text style={styles.formNew}>+ New form</Text>
+                </TouchableOpacity>
+              ) : undefined
+            }
+          >
+            {(canPost ? forms : forms.filter((f) => isAccepting(f) || myRegs[f.id])).map((f) => {
+              const reg = myRegs[f.id];
+              const state = formState(f);
+              return (
+                <Card
+                  key={f.id}
+                  style={styles.formCard}
+                  onPress={() => (canPost ? navigation.navigate("FormResponses", { formId: f.id }) : navigation.navigate("FormFill", { formId: f.id }))}
+                >
+                  <View style={[styles.formIcon, { backgroundColor: f.kind === "recruitment" ? colors.tile.lilac.bg : colors.tile.mint.bg }]}>
+                    <Ionicons name={f.kind === "recruitment" ? "person-add-outline" : "clipboard-outline"} size={18} color={f.kind === "recruitment" ? colors.tile.lilac.fg : colors.tile.mint.fg} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.subName} numberOfLines={1}>{f.title}</Text>
+                    <Text style={styles.subLead} numberOfLines={1}>
+                      {canPost
+                        ? `${state} · ${f.responseCount}${f.seatLimit ? `/${f.seatLimit}` : ""} responses`
+                        : reg
+                          ? reg.status === "submitted" ? "You've responded" : STATUS_LABEL[reg.status]
+                          : f.deadline
+                            ? `Closes ${f.deadline.toDate().toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`
+                            : "Open"}
+                    </Text>
+                  </View>
+                  {!canPost && !reg ? <Text style={styles.formFill}>Fill</Text> : <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />}
+                </Card>
+              );
+            })}
+            {canPost && forms.length === 0 && <Text style={styles.itemMeta}>Make a registration or recruitment form instead of a Google Form.</Text>}
+          </Section>
+        )}
+
         {subClubs.length > 0 && (
           <Section title={`Clubs under ${clubName}`}>
             {subClubs.map((sc) => {
@@ -322,6 +374,12 @@ function ClubDetailScreenInner() {
                   </View>
                   {item.description ? <Text style={styles.itemBody}>{item.description}</Text> : null}
                   <View style={styles.itemActions}>
+                    {item.formId ? (
+                      <TouchableOpacity style={styles.registerBtn} onPress={() => navigation.navigate(canPost ? "FormResponses" : "FormFill", { formId: item.formId! })}>
+                        <Ionicons name={canPost ? "people-outline" : myRegs[item.formId] ? "checkmark-circle" : "create-outline"} size={15} color={colors.onPrimary} />
+                        <Text style={styles.registerText}>{canPost ? "Registrations" : myRegs[item.formId] ? "Registered" : "Register"}</Text>
+                      </TouchableOpacity>
+                    ) : null}
                     {item.link ? (
                       <TouchableOpacity style={styles.linkBtn} onPress={() => openLink(item.link!)}>
                         <Ionicons name="open-outline" size={15} color={colors.primary} />
@@ -443,6 +501,12 @@ function ClubDetailScreenInner() {
 }
 
 const styles = StyleSheet.create({
+  formNew: { fontSize: 13, fontWeight: "800", color: colors.primary },
+  formCard: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: spacing.sm },
+  formIcon: { width: 38, height: 38, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  formFill: { fontSize: 13, fontWeight: "800", color: colors.primary },
+  registerBtn: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.primary, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.full },
+  registerText: { fontSize: 13, fontWeight: "800", color: colors.onPrimary },
   noticeHead: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
   followBtn: { marginTop: spacing.md, alignSelf: "center", flexDirection: "row", alignItems: "center", gap: 6, minHeight: 40, paddingHorizontal: 20, borderRadius: radius.full, backgroundColor: colors.primary },
   followBtnOn: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primary },

@@ -29,12 +29,14 @@ export const prepLeaderboard = onDocumentWritten({document: "prepProgress/{uid}"
     // A timestamp from the future is not counted towards this week.
     if (typeof v === "number" && v <= now + 60000 && weekKeyOf(v) === wk) week++;
   }
-  const user = await db.collection("users").doc(uid).get();
+  const member = await db.collection("users").doc(uid).get();
+  const user = member.exists ? member : await db.collection("prepUsers").doc(uid).get();
   await ref.set(
     {
       name: String(user.get("name") ?? "Student").slice(0, 80),
-      batch: user.get("admissionYear") ?? null,
-      branch: user.get("branch") ?? null,
+      batch: member.exists ? user.get("admissionYear") ?? null : null,
+      branch: member.exists ? user.get("branch") ?? null : null,
+      college: member.exists ? null : String(user.get("college") ?? "").slice(0, 120) || null,
       solved: total,
       week,
       weekKey: wk,

@@ -6,6 +6,7 @@ import { useWebLayout } from "../utils/useWebLayout";
 import DesktopPageHeader, { DESKTOP_CONTENT_MAX } from "../components/web/DesktopPageHeader";
 
 import TabNavigator from "./TabNavigator";
+import FeatureGate from "../components/FeatureGate";
 
 import AcademicCalendarScreen from "../screens/AcademicCalendarScreen";
 import MessMenuScreen from "../screens/MessMenuScreen";
@@ -36,6 +37,9 @@ import CurriculumScreen from "../screens/CurriculumScreen";
 import CounsellingQueueScreen from "../screens/CounsellingQueueScreen";
 import CreateClubScreen from "../screens/CreateClubScreen";
 import PostEventScreen from "../screens/PostEventScreen";
+import FormBuilderScreen from "../screens/FormBuilderScreen";
+import FormFillScreen from "../screens/FormFillScreen";
+import FormResponsesScreen from "../screens/FormResponsesScreen";
 import PostNoticeScreen from "../screens/PostNoticeScreen";
 import PlacementsScreen from "../screens/PlacementsScreen";
 import EditProfileScreen from "../screens/EditProfileScreen";
@@ -47,9 +51,7 @@ import MyDownloadsScreen from "../screens/MyDownloadsScreen";
 import FileViewerScreen from "../screens/FileViewerScreen";
 import AboutScreen from "../screens/AboutScreen";
 import PlusScreen from "../screens/PlusScreen";
-import { PLUS_ENABLED } from "../firebase/plusService";
 import LeavePlannerScreen from "../screens/LeavePlannerScreen";
-import CgpaPlannerScreen from "../screens/CgpaPlannerScreen";
 import SOSScreen from "../screens/SOSScreen";
 import SosAlertsScreen from "../screens/SosAlertsScreen";
 
@@ -62,6 +64,7 @@ export default function RootNavigator() {
   const { isDesktop } = useWebLayout();
   return (
     <Stack.Navigator
+      screenLayout={({ children, route }) => <FeatureGate route={route.name}>{children}</FeatureGate>}
       screenOptions={
         isDesktop
           ? {
@@ -250,6 +253,9 @@ export default function RootNavigator() {
         component={PostEventScreen}
         options={{ title: "Post Event" }}
       />
+      <Stack.Screen name="FormBuilder" component={FormBuilderScreen} options={{ title: "New form" }} />
+      <Stack.Screen name="FormFill" component={FormFillScreen} options={{ title: "Form" }} />
+      <Stack.Screen name="FormResponses" component={FormResponsesScreen} options={{ title: "Responses" }} />
       <Stack.Screen
         name="PostNotice"
         component={PostNoticeScreen}
@@ -295,13 +301,8 @@ export default function RootNavigator() {
         component={AboutScreen}
         options={{ title: "About" }}
       />
-      {PLUS_ENABLED && (
-        <>
-          <Stack.Screen name="Plus" component={PlusScreen} options={{ title: "CollegeGo Plus" }} />
-          <Stack.Screen name="LeavePlanner" component={LeavePlannerScreen} options={{ title: "Leave planner" }} />
-          <Stack.Screen name="CgpaPlanner" component={CgpaPlannerScreen} options={{ title: "CGPA planner" }} />
-        </>
-      )}
+      <Stack.Screen name="Plus" component={PlusScreen} options={{ title: "CollegeGo Prep" }} />
+      <Stack.Screen name="LeavePlanner" component={LeavePlannerScreen} options={{ title: "Leave planner" }} />
       <Stack.Screen
         name="SOS"
         component={SOSScreen}

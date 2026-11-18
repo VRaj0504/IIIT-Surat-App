@@ -11,7 +11,7 @@ import {
   Alert,
   FlatList,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { colors, spacing, radius, typography, clayShadowSoft } from "../theme/theme";
@@ -135,6 +135,7 @@ function clock(m: number) {
 }
 
 export default function MarkAttendanceScreen() {
+  const insets = useSafeAreaInsets();
   const { profile } = useAuth();
   const [schedule, setSchedule] = useState<FacultyScheduleEntry[]>([]);
   const [pick, setPick] = useState<Pick | null>(null);
@@ -567,6 +568,7 @@ export default function MarkAttendanceScreen() {
     [absentSet, toggleAbsent, onDuty],
   );
 
+  const marking = mode === "roll" && phase === "mark" && !setupOpen && roster.length > 0;
   const ListHeader = (
     <View>
 
@@ -627,7 +629,7 @@ export default function MarkAttendanceScreen() {
       )}
 
       {!setupOpen && selectedClass && selectedSubject ? (
-        <View style={styles.summaryCard}>
+        <View style={[styles.summaryCard, marking && styles.summaryCompact]}>
           <View style={{ flex: 1 }}>
             <Text style={styles.summaryTitle} numberOfLines={1}>{selectedSubject.name}</Text>
             <Text style={styles.summaryMeta} numberOfLines={1}>
@@ -639,12 +641,14 @@ export default function MarkAttendanceScreen() {
           </TouchableOpacity>
         </View>
       ) : null}
-      {!setupOpen && selectedClass && selectedSubject && standing && standing.length > 0 ? (
-        <TouchableOpacity style={[styles.lowLine, !lowStudents.length && styles.lowLineOk]} onPress={() => lowStudents.length && setLowOpen(true)} activeOpacity={0.8}>
+      {!setupOpen && selectedClass && selectedSubject && standing && standing.length > 0 && (!marking || lowStudents.length > 0) ? (
+        <TouchableOpacity style={[styles.lowLine, !lowStudents.length && styles.lowLineOk, marking && styles.lowLineCompact]} onPress={() => lowStudents.length && setLowOpen(true)} activeOpacity={0.8}>
           <Ionicons name={lowStudents.length ? "warning-outline" : "checkmark-circle-outline"} size={16} color={lowStudents.length ? colors.danger : colors.success} />
           <Text style={[styles.lowText, { color: lowStudents.length ? colors.danger : colors.success }]}>
             {lowStudents.length
-              ? `Below ${ATTENDANCE_TARGET}% in this subject: ${lowStudents.length} student${lowStudents.length > 1 ? "s" : ""}`
+              ? marking
+                ? `${lowStudents.length} below ${ATTENDANCE_TARGET}%`
+                : `Below ${ATTENDANCE_TARGET}% in this subject: ${lowStudents.length} student${lowStudents.length > 1 ? "s" : ""}`
               : `Everyone is at ${ATTENDANCE_TARGET}% or above in this subject`}
           </Text>
           {lowStudents.length > 0 && <Ionicons name="chevron-forward" size={16} color={colors.danger} />}
@@ -770,7 +774,7 @@ export default function MarkAttendanceScreen() {
               )}
 
               {phase !== "done" && (
-                <View style={styles.segment}>
+                <View style={[styles.segment, marking && { marginTop: spacing.sm }]}>
                   {(["roll", "list"] as const).map((m) => (
                     <TouchableOpacity
                       key={m}
@@ -820,7 +824,7 @@ export default function MarkAttendanceScreen() {
                   </View>
                 </View>
               ) : mode === "roll" && phase === "mark" ? (
-                <RollCallCard students={roster} index={Math.min(cursor, roster.length - 1)} marks={marks} absentCount={absentSet.size} onMark={markOne} onUndo={undo} onRestPresent={restPresent} onDuty={onDuty} />
+                <RollCallCard students={roster} index={Math.min(cursor, roster.length - 1)} marks={marks} absentCount={absentSet.size} onMark={markOne} onUndo={undo} onRestPresent={restPresent} onDuty={onDuty} bottomInset={insets.bottom} />
               ) : mode === "roll" ? (
                 <View style={styles.reviewCard}>
                   <Text style={styles.reviewTitle}>Check before saving</Text>
@@ -885,15 +889,16 @@ export default function MarkAttendanceScreen() {
   );
 
   const canSave = selectedSubject && !dateError && !setupOpen && !rosterLoading && roster.length > 0 && phase !== "done" && (mode === "list" || phase === "review");
+  const barPad = { paddingBottom: Math.max(insets.bottom, spacing.sm) + spacing.sm };
   const canStart = setupOpen && !!selectedSubject && !dateError && !rosterLoading && roster.length > 0;
 
   return (
     <LinearGradient colors={[colors.gradientStart, colors.gradientEnd]} style={{ flex: 1 }}>
-      <SafeAreaView style={styles.container} edges={["top"]}>
+      <SafeAreaView style={styles.container} edges={[]}>
         <FlatList
           data={selectedSubject && !dateError && !setupOpen && !rosterLoading && mode === "list" && phase !== "done" ? shown : []}
           keyExtractor={(item) => item.enrollmentNumber}
-          contentContainerStyle={[styles.listContent, (canSave || canStart) && { paddingBottom: 110 }]}
+          contentContainerStyle={[styles.listContent, { paddingBottom: (canSave || canStart ? 96 : spacing.lg) + insets.bottom }]}
           ListHeaderComponent={ListHeader}
           keyboardShouldPersistTaps="handled"
           initialNumToRender={12}
@@ -904,7 +909,7 @@ export default function MarkAttendanceScreen() {
           keyboardDismissMode="on-drag"
         />
         {canStart ? (
-          <View style={styles.saveBar}>
+          <View style={[styles.saveBar, barPad]}>
             <TouchableOpacity style={[styles.saveButton, styles.startButton]} onPress={() => setSetupOpen(false)}>
               <Text style={styles.saveButtonText}>Start attendance · {roster.length} students</Text>
               <Ionicons name="arrow-forward" size={18} color={colors.surface} />
@@ -912,13 +917,13 @@ export default function MarkAttendanceScreen() {
           </View>
         ) : null}
         {canSave ? (
-          <View style={styles.saveBar}>
+          <View style={[styles.saveBar, barPad]}>
             <TouchableOpacity style={[styles.saveButton, { marginTop: 0 }]} onPress={handleSave} disabled={saving}>
               {saving ? (
                 <ActivityIndicator color={colors.surface} />
               ) : (
-                <Text style={styles.saveButtonText}>
-                  {wasSaved ? "Update" : "Save"} — {roster.length - absentSet.size} present, {absentSet.size} absent
+                <Text style={styles.saveButtonText} numberOfLines={1}>
+                  {wasSaved ? "Update" : "Save"} · {roster.length - absentSet.size} present · {absentSet.size} absent
                 </Text>
               )}
             </TouchableOpacity>
@@ -1016,6 +1021,7 @@ export default function MarkAttendanceScreen() {
 const styles = StyleSheet.create({
   lowLine: { flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: spacing.md, marginTop: spacing.sm, paddingVertical: 10, paddingHorizontal: spacing.md, borderRadius: 14, backgroundColor: colors.dangerBg },
   lowLineOk: { backgroundColor: colors.successBg },
+  lowLineCompact: { alignSelf: "flex-start", paddingVertical: 6, paddingHorizontal: 12, borderRadius: radius.full, marginTop: spacing.xs },
   lowText: { flex: 1, fontSize: 13, fontWeight: "700" },
   lowBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },
   lowSheet: { backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: spacing.lg, paddingBottom: spacing.xl },
@@ -1066,6 +1072,7 @@ const styles = StyleSheet.create({
   summaryCard: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginHorizontal: spacing.md, marginTop: spacing.md, padding: spacing.md, borderRadius: 20, backgroundColor: colors.primary },
   summaryTitle: { fontSize: 16, fontWeight: "800", color: colors.onPrimary },
   summaryMeta: { fontSize: 12, color: colors.heroMuted, marginTop: 2 },
+  summaryCompact: { marginTop: spacing.sm, paddingVertical: spacing.sm, borderRadius: 16 },
   changeBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.full, backgroundColor: "rgba(255,255,255,0.18)" },
   changeText: { color: colors.onPrimary, fontWeight: "700", fontSize: 13 },
   segment: { flexDirection: "row", backgroundColor: colors.surface, borderRadius: radius.full, padding: 4, marginTop: spacing.md, borderWidth: 1, borderColor: colors.border },

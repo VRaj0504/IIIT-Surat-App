@@ -16,6 +16,8 @@ type Session = {
   specialization?: string | null;
   hours?: number;
   kind?: "lecture" | "lab";
+  source?: string;
+  totalsHeld?: number;
 };
 
 export const getMyAttendanceSessions = onCall({region: "asia-south1"}, async (req) => {
@@ -49,6 +51,8 @@ export const getMyAttendanceSessions = onCall({region: "asia-south1"}, async (re
       specialization: d.specialization ?? null,
       hours: d.hours ?? null,
       kind: d.kind ?? null,
+      source: d.source ?? null,
+      totalsHeld: d.totalsHeld ?? null,
       absent: (d.absentEnrollmentNumbers ?? []).includes(reg),
       excused: (d.excusedEnrollmentNumbers ?? []).includes(reg),
     }));

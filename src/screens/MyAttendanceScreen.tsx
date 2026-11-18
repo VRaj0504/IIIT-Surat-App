@@ -13,7 +13,6 @@ import LoadingSpinner from "../components/LoadingSpinner";
 import DesktopAttendance from "../components/web/DesktopAttendance";
 import { useWebLayout } from "../utils/useWebLayout";
 import { useNavigation } from "@react-navigation/native";
-import { usePlus, usePlusAccess } from "../hooks/usePlus";
 
 function prettyDate(iso: string) {
   const [y, m, d] = iso.split("-").map(Number);
@@ -38,8 +37,6 @@ export default function MyAttendanceScreen() {
   const { profile } = useAuth();
   const { isDesktop } = useWebLayout();
   const navigation = useNavigation<any>();
-  const plusOpen = usePlusAccess();
-  const { plus } = usePlus();
   const semester = profile?.admissionYear ? getCurrentSemester(profile.admissionYear, undefined, profile.program) : null;
 
   const [subjects, setSubjects] = useState<CurriculumSubject[] | null>(null);
@@ -172,16 +169,14 @@ export default function MyAttendanceScreen() {
               {present} of {held} classes attended
               {low.length ? ` · below ${ATTENDANCE_TARGET}% in ${low.length} subject${low.length > 1 ? "s" : ""}` : ` · all subjects at ${ATTENDANCE_TARGET}% or above`}
             </Text>
-            {(plusOpen || plus) && (
-              <Pressable
-                onPress={() => navigation.navigate("LeavePlanner")}
-                style={({ pressed }) => [styles.leaveBtn, pressed && { opacity: 0.8 }]}
-                accessibilityRole="button"
-              >
-                <Ionicons name="airplane-outline" size={16} color={colors.heroText} />
-                <Text style={styles.planBtnText}>Leave planner</Text>
-              </Pressable>
-            )}
+            <Pressable
+              onPress={() => navigation.navigate("LeavePlanner")}
+              style={({ pressed }) => [styles.leaveBtn, pressed && { opacity: 0.8 }]}
+              accessibilityRole="button"
+            >
+              <Ionicons name="airplane-outline" size={16} color={colors.heroText} />
+              <Text style={styles.planBtnText}>Leave planner</Text>
+            </Pressable>
           </>
         )}
       </Animated.View>
@@ -247,7 +242,16 @@ export default function MyAttendanceScreen() {
                 {(r.history ?? []).length === 0 ? (
                   <Text style={styles.historyEmpty}>Pull down to refresh and see each class.</Text>
                 ) : (
-                  (r.history ?? []).map((d, k) => (
+                  (r.history ?? []).map((d, k) => d.total ? (
+                    <View key={`${d.date}-total-${k}`} style={styles.historyRow}>
+                      <Text style={styles.historyDate}>Final total up to {prettyDate(d.date)}</Text>
+                      <View style={[styles.statusPill, { backgroundColor: STATUS_TONE.present.bg }]}>
+                        <Text style={[styles.statusText, { color: STATUS_TONE.present.fg }]} numberOfLines={1}>
+                          {d.total.attended} of {d.total.held}
+                        </Text>
+                      </View>
+                    </View>
+                  ) : (
                     <View key={`${d.date}-${d.lecture}-${k}`} style={styles.historyRow}>
                       <Text style={styles.historyDate}>
                         {prettyDate(d.date)}

@@ -12,7 +12,9 @@ import {
   Alert,
   ActivityIndicator,
   Platform,
+  useWindowDimensions,
 } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { File } from "expo-file-system";
 import Animated, { FadeIn, FadeInRight } from "react-native-reanimated";
 import { getDownloadsDir } from "../utils/downloadsDir";
@@ -29,7 +31,6 @@ import { getCurrentSemester } from "../utils/academicInfo";
 import { subscribeToCurriculum, CurriculumSubject } from "../firebase/curriculumService";
 import type { RootStackParamList } from "../navigation/types";
 import LoadingSpinner from "../components/LoadingSpinner";
-import ScreenHeader from "../components/ScreenHeader";
 import TapCard from "../components/TapCard";
 import {
   TYPE_ORDER,
@@ -70,6 +71,11 @@ type Filter = ResourceType | "all";
 
 const isNew = (r: Resource) => !!r.createdAt && Date.now() / 1000 - r.createdAt.seconds < NEW_WINDOW_S;
 
+function publisherName(r: Resource): string | null {
+  const n = (r.uploadedByName ?? "").trim();
+  return n && !n.includes("@") ? n : null;
+}
+
 function initials(name: string): string {
   const words = name.split(/\s+/).filter((w) => w && !/^(and|of|the|for|in|to|&)$/i.test(w));
   const letters = words.slice(0, 2).map((w) => w[0]).join("");
@@ -102,6 +108,73 @@ function dateLabel(r: Resource): string {
   return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 }
 
+type SortKey = "lecture" | "newest" | "az";
+const SORTS: { key: SortKey; label: string }[] = [
+  { key: "lecture", label: "Lecture order" },
+  { key: "newest", label: "Newest first" },
+  { key: "az", label: "A–Z" },
+];
+const WIDE = 960;
+const OPENED_MAX = 60;
+
+const naturalKey = (t: string) => t.toLowerCase().replace(/\d+/g, (n) => n.padStart(6, "0"));
+function sortItems(items: Resource[], sort: SortKey): Resource[] {
+  const list = [...items];
+  if (sort === "newest") return list.sort((a, b) => (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0));
+  if (sort === "az") return list.sort((a, b) => a.title.localeCompare(b.title, "en", { sensitivity: "base" }));
+  return list.sort((a, b) => (a.unit ?? 0) - (b.unit ?? 0) || naturalKey(a.title).localeCompare(naturalKey(b.title)));
+}
+
+function extOf(item: Resource): { label: string; bg: string; fg: string } {
+  if (item.isLink) return { label: "LINK", ...colors.tile.lilac };
+  const m = item.fileUrl.split("?")[0].match(/\.([a-zA-Z0-9]{2,5})$/);
+  const e = (m?.[1] ?? "").toLowerCase();
+  if (e === "pdf") return { label: "PDF", ...colors.tile.pink };
+  if (e === "ppt" || e === "pptx" || e === "key") return { label: "PPT", ...colors.tile.peach };
+  if (e === "doc" || e === "docx" || e === "txt" || e === "rtf") return { label: "DOC", ...colors.tile.blue };
+  if (e === "xls" || e === "xlsx" || e === "csv") return { label: "XLS", ...colors.tile.mint };
+  if (["png", "jpg", "jpeg", "webp", "heic", "gif"].includes(e)) return { label: "IMG", ...colors.tile.yellow };
+  if (e === "zip" || e === "rar") return { label: "ZIP", ...colors.tile.lilac };
+  return { label: "FILE", bg: colors.surfaceAlt, fg: colors.textSecondary };
+}
+
+function confirmDelete(title: string, run: () => void) {
+  const text = `"${title}" will be permanently removed for everyone.`;
+  if (Platform.OS === "web") {
+    if (typeof window !== "undefined" && window.confirm(`Delete this file?\n\n${text}`)) run();
+    return;
+  }
+  Alert.alert("Delete this file?", text, [
+    { text: "Cancel", style: "cancel" },
+    { text: "Delete", style: "destructive", onPress: run },
+  ]);
+}
+
+function useOpened(uid: string | undefined) {
+  const key = `resources:opened:${uid ?? "anon"}`;
+  const [opened, setOpened] = useState<Record<string, number>>({});
+  useEffect(() => {
+    AsyncStorage.getItem(key)
+      .then((v) => setOpened(v ? (JSON.parse(v) as Record<string, number>) : {}))
+      .catch(() => {});
+  }, [key]);
+  const mark = useCallback(
+    (id: string) => {
+      setOpened((prev) => {
+        const next = Object.fromEntries(
+          Object.entries({ ...prev, [id]: Date.now() })
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, OPENED_MAX),
+        );
+        AsyncStorage.setItem(key, JSON.stringify(next)).catch(() => {});
+        return next;
+      });
+    },
+    [key],
+  );
+  return { opened, mark };
+}
+
 const TypePill = memo(function TypePill({ type, examYear }: { type: ResourceType; examYear?: number | null }) {
   const tone = typeTone[type];
   return (
@@ -119,6 +192,8 @@ const ResourceRow = memo(function ResourceRow({
   canDelete,
   downloading,
   saved,
+  viewed,
+  last,
   onOpen,
   onDownload,
   onDelete,
@@ -128,89 +203,173 @@ const ResourceRow = memo(function ResourceRow({
   canDelete: boolean;
   downloading: boolean;
   saved: boolean;
-  onOpen: (url: string) => void;
+  viewed: boolean;
+  last: boolean;
+  onOpen: (item: Resource) => void;
   onDownload: (item: Resource) => void;
   onDelete: (item: Resource) => void;
 }) {
-  const meta = [showSubject ? item.subject : null, item.uploadedByName || null, dateLabel(item) || null]
+  const [more, setMore] = useState(false);
+  const ext = extOf(item);
+  const meta = [
+    showSubject ? item.subject : null,
+    showSubject ? (item.type === "PYQ" && item.examYear ? `PYQ ${item.examYear}` : SHORT_TYPE[item.type]) : null,
+    item.unit ? `Unit ${item.unit}` : null,
+    dateLabel(item) || null,
+    publisherName(item),
+  ]
     .filter(Boolean)
     .join(" · ");
   return (
-    <TapCard style={styles.row} onPress={() => onOpen(item.fileUrl)} accessibilityRole="button" accessibilityLabel={`Open ${item.title}`}>
-      <TypePill type={item.type} examYear={item.examYear} />
-      <View style={styles.rowInfo}>
-        <View style={styles.rowTitleLine}>
-          <Text style={styles.rowTitle} numberOfLines={2}>
-            {item.title}
-          </Text>
-          {isNew(item) && <View style={styles.newDot} accessibilityLabel="New" />}
-        </View>
-        {!!meta && (
-          <Text style={styles.rowMeta} numberOfLines={1}>
-            {meta}
-          </Text>
+    <View style={[styles.cardRow, last && styles.cardRowLast]}>
+      <View style={styles.rowLine}>
+        <TouchableOpacity
+          style={styles.rowMain}
+          onPress={() => onOpen(item)}
+          accessibilityRole="button"
+          accessibilityLabel={`Open ${item.title}`}
+        >
+          <View style={[styles.ext, { backgroundColor: ext.bg }]}>
+            <Text style={[styles.extText, { color: ext.fg }]}>{ext.label}</Text>
+          </View>
+          <View style={styles.rowInfo}>
+            <View style={styles.rowTitleLine}>
+              <Text style={styles.rowTitle} numberOfLines={1}>
+                {item.title}
+              </Text>
+              {isNew(item) && !viewed && <View style={styles.newDot} accessibilityLabel="New" />}
+            </View>
+            {!!meta && (
+              <Text style={styles.rowMeta} numberOfLines={1}>
+                {meta}
+              </Text>
+            )}
+          </View>
+        </TouchableOpacity>
+        {viewed && (
+          <View style={styles.viewed} accessibilityLabel="Opened before">
+            <Ionicons name="checkmark-circle" size={14} color={colors.success} />
+            <Text style={styles.viewedText}>Viewed</Text>
+          </View>
+        )}
+        <TouchableOpacity
+          style={[styles.dlBtn, saved && styles.dlBtnSaved]}
+          onPress={() => (saved ? onOpen(item) : onDownload(item))}
+          disabled={downloading}
+          accessibilityLabel={saved ? `${item.title} is saved` : `Download ${item.title}`}
+        >
+          {downloading ? (
+            <ActivityIndicator size="small" color={colors.primary} />
+          ) : saved ? (
+            <Ionicons name="checkmark" size={17} color={colors.onPrimary} />
+          ) : (
+            <Ionicons name="download-outline" size={18} color={colors.primary} />
+          )}
+        </TouchableOpacity>
+        {canDelete && (
+          <TouchableOpacity style={styles.moreBtn} onPress={() => setMore(!more)} accessibilityLabel={`More options for ${item.title}`} accessibilityState={{ expanded: more }}>
+            <Ionicons name="ellipsis-vertical" size={17} color={colors.textSecondary} />
+          </TouchableOpacity>
         )}
       </View>
-      <TouchableOpacity
-        style={[styles.dlBtn, saved && styles.dlBtnSaved]}
-        onPress={() => (saved ? onOpen(item.fileUrl) : onDownload(item))}
-        disabled={downloading}
-        accessibilityLabel={saved ? `${item.title} is saved` : `Download ${item.title}`}
-      >
-        {downloading ? (
-          <ActivityIndicator size="small" color={colors.primary} />
-        ) : saved ? (
-          <Ionicons name="checkmark" size={18} color={colors.onPrimary} />
-        ) : (
-          <Ionicons name="download-outline" size={19} color={colors.primary} />
-        )}
-      </TouchableOpacity>
-      {canDelete && (
-        <TouchableOpacity style={styles.delBtn} onPress={() => onDelete(item)} accessibilityLabel={`Delete ${item.title}`}>
-          <Ionicons name="trash-outline" size={18} color={colors.danger} />
-        </TouchableOpacity>
+      {more && canDelete && (
+        <View style={styles.moreBar}>
+          <TouchableOpacity style={styles.moreAction} onPress={() => { setMore(false); onOpen(item); }}>
+            <Ionicons name="open-outline" size={16} color={colors.primary} />
+            <Text style={styles.moreText}>Open</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.moreAction} onPress={() => { setMore(false); onDelete(item); }}>
+            <Ionicons name="trash-outline" size={16} color={colors.danger} />
+            <Text style={[styles.moreText, { color: colors.danger }]}>Delete</Text>
+          </TouchableOpacity>
+        </View>
       )}
-    </TapCard>
+    </View>
   );
 });
 
-const SubjectTile = memo(function SubjectTile({
+const CardTop = ({ title, right }: { title: string; right?: React.ReactNode }) => (
+  <View style={styles.cardTop}>
+    <Text style={styles.cardTitle}>{title}</Text>
+    {right}
+  </View>
+);
+
+const ContinueStrip = memo(function ContinueStrip({ items, opened, onOpen }: { items: Resource[]; opened: Record<string, number>; onOpen: (item: Resource) => void }) {
+  if (!items.length) return null;
+  const ago = (t: number) => {
+    const d = Math.floor((Date.now() - t) / 86400000);
+    return d <= 0 ? "Opened today" : d === 1 ? "Opened yesterday" : `Opened ${d} days ago`;
+  };
+  return (
+    <View style={styles.block}>
+      <Text style={styles.blockLabel}>CONTINUE WHERE YOU LEFT OFF</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.recentRow}>
+        {items.map((r) => {
+          const ext = extOf(r);
+          return (
+            <TapCard key={r.id} style={styles.cont} onPress={() => onOpen(r)} accessibilityRole="button" accessibilityLabel={`Open ${r.title}`}>
+              <View style={[styles.ext, { backgroundColor: ext.bg }]}>
+                <Text style={[styles.extText, { color: ext.fg }]}>{ext.label}</Text>
+              </View>
+              <View style={styles.rowInfo}>
+                <Text style={styles.rowTitle} numberOfLines={1}>{r.title}</Text>
+                <Text style={styles.rowMeta} numberOfLines={1}>{ago(opened[r.id])}</Text>
+              </View>
+            </TapCard>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+});
+
+const SubjectRow = memo(function SubjectRow({
   group,
   index,
+  last,
   onPress,
 }: {
   group: SubjectGroup;
   index: number;
+  last: boolean;
   onPress: () => void;
 }) {
   const tone = tileTones[index % tileTones.length];
   const fresh = group.items.filter(isNew).length;
+  const empty = group.items.length === 0;
   return (
-    <TapCard style={styles.tile} onPress={onPress} haptic="light" accessibilityRole="button" accessibilityLabel={`${group.name}, ${countLabel(group.items.length)}`}>
-      <View style={styles.tileTop}>
-        <View style={[styles.tileBadge, { backgroundColor: tone.bg }]}>
-          <Text style={[styles.tileBadgeText, { color: tone.fg }]}>{initials(group.name)}</Text>
-        </View>
-        {fresh > 0 && (
-          <View style={styles.newPill}>
-            <Text style={styles.newPillText}>{fresh} new</Text>
-          </View>
-        )}
+    <TouchableOpacity
+      style={[styles.cardRow, last && styles.cardRowLast, styles.subjRow]}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${group.name}, ${countLabel(group.items.length)}`}
+    >
+      <View style={[styles.sideBadge, { backgroundColor: tone.bg }]}>
+        <Text style={[styles.tileBadgeText, { color: tone.fg }]}>{initials(group.name)}</Text>
       </View>
-      <Text style={styles.tileName} numberOfLines={3}>
-        {group.name}
-      </Text>
-      <Text style={[styles.tileCount, group.items.length === 0 && styles.tileCountEmpty]}>
-        {group.code ? `${group.code} · ` : ""}
-        {countLabel(group.items.length)}
-      </Text>
-    </TapCard>
+      <View style={styles.rowInfo}>
+        <Text style={[styles.rowTitle, empty && styles.dim]} numberOfLines={2}>
+          {group.name}
+        </Text>
+        <Text style={styles.rowMeta}>
+          {group.code ? `${group.code} · ` : ""}
+          {countLabel(group.items.length)}
+        </Text>
+      </View>
+      {fresh > 0 && (
+        <View style={styles.newPill}>
+          <Text style={styles.newPillText}>{fresh} new</Text>
+        </View>
+      )}
+      <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+    </TouchableOpacity>
   );
 });
 
-const RecentCard = memo(function RecentCard({ item, onOpen }: { item: Resource; onOpen: (url: string) => void }) {
+const RecentCard = memo(function RecentCard({ item, onOpen }: { item: Resource; onOpen: (item: Resource) => void }) {
   return (
-    <TapCard style={styles.recent} onPress={() => onOpen(item.fileUrl)} accessibilityRole="button" accessibilityLabel={`Open ${item.title}`}>
+    <TapCard style={styles.recent} onPress={() => onOpen(item)} accessibilityRole="button" accessibilityLabel={`Open ${item.title}`}>
       <TypePill type={item.type} examYear={item.examYear} />
       <Text style={styles.recentTitle} numberOfLines={2}>
         {item.title}
@@ -226,6 +385,11 @@ export default function ResourcesScreen() {
   const { profile, previewRole } = useAuth();
   const effectiveRole = previewRole ?? profile?.role;
   const navigation = useNavigation<NavigationProp>();
+  const { width } = useWindowDimensions();
+  const wide = width >= WIDE;
+  const { opened, mark } = useOpened(profile?.uid);
+  const [sort, setSort] = useState<SortKey>("lecture");
+  const [sortOpen, setSortOpen] = useState(false);
 
   const [resources, setResources] = useState<Resource[]>([]);
   const [semesterSubjects, setSemesterSubjects] = useState<CurriculumSubject[]>([]);
@@ -271,9 +435,13 @@ export default function ResourcesScreen() {
     return () => unsubscribe();
   }, [profile?.branch, profile?.admissionYear]);
 
-  const openLink = useCallback((url: string) => {
-    openSafeUrl(url).catch(() => {});
-  }, []);
+  const openItem = useCallback(
+    (item: Resource) => {
+      mark(item.id);
+      openSafeUrl(item.fileUrl).catch(() => {});
+    },
+    [mark],
+  );
 
   const [downloadingIds, setDownloadingIds] = useState<Set<string>>(new Set());
   const [savedTick, setSavedTick] = useState(0);
@@ -301,20 +469,13 @@ export default function ResourcesScreen() {
   }, []);
 
   const handleDelete = useCallback((item: Resource) => {
-    Alert.alert("Delete resource?", `"${item.title}" will be permanently removed for everyone.`, [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Delete",
-        style: "destructive",
-        onPress: async () => {
-          try {
-            await deleteResource(item);
-          } catch (err: any) {
-            Alert.alert("Delete failed", err.message ?? "Something went wrong.");
-          }
-        },
-      },
-    ]);
+    confirmDelete(item.title, () => {
+      deleteResource(item).catch((err: any) => {
+        const msg = err?.message ?? "Something went wrong.";
+        if (Platform.OS === "web") window.alert(`Delete failed: ${msg}`);
+        else Alert.alert("Delete failed", msg);
+      });
+    });
   }, []);
 
   const mode = effectiveRole === "faculty" ? "faculty" : "student";
@@ -336,7 +497,8 @@ export default function ResourcesScreen() {
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
 
-  const group = subject ? groups.find((g) => g.name === subject) ?? null : null;
+  const shownSubject = subject ?? (wide ? groups[0]?.name ?? null : null);
+  const group = shownSubject ? groups.find((g) => g.name === shownSubject) ?? null : null;
   const q = query.trim().toLowerCase();
 
   useFocusEffect(
@@ -376,7 +538,7 @@ export default function ResourcesScreen() {
     if (!q) return [];
     return allFiles
       .filter((r) =>
-        [r.title, r.subject, r.type, TYPE_LABEL[r.type], r.examYear ? String(r.examYear) : "", r.uploadedByName ?? ""]
+        [r.title, r.subject, r.type, TYPE_LABEL[r.type], r.examYear ? String(r.examYear) : "", publisherName(r) ?? ""]
           .join(" ")
           .toLowerCase()
           .includes(q),
@@ -392,9 +554,15 @@ export default function ResourcesScreen() {
   const activeFilter: Filter = filter !== "all" && typeCounts.some((c) => c.type === filter) ? filter : "all";
 
   const sections = useMemo(
-    () => (group ? subjectSections(group.items, activeFilter, mode).map((s) => ({ key: s.key, title: s.label, data: s.files })) : []),
-    [group, activeFilter, mode],
+    () => (group ? subjectSections(group.items, activeFilter, mode).map((s) => ({ key: s.key, title: s.label, data: sortItems(s.files, sort) })) : []),
+    [group, activeFilter, mode, sort],
   );
+
+  const continueAll = useMemo(
+    () => allFiles.filter((r) => opened[r.id]).sort((a, b) => opened[b.id] - opened[a.id]),
+    [allFiles, opened],
+  );
+  const continueHere = useMemo(() => (group ? continueAll.filter((r) => r.subject === group.name).slice(0, 3) : []), [continueAll, group]);
 
   const openSubject = useCallback((name: string) => {
     setSubject(name);
@@ -402,25 +570,27 @@ export default function ResourcesScreen() {
   }, []);
 
   const renderRow = useCallback(
-    (item: Resource, showSubject: boolean) => (
+    (item: Resource, showSubject: boolean, last: boolean) => (
       <ResourceRow
         item={item}
         showSubject={showSubject}
         canDelete={profile?.uid === item.uploadedBy}
         downloading={downloadingIds.has(item.id)}
         saved={savedIds.has(item.id)}
-        onOpen={openLink}
+        viewed={!!opened[item.id]}
+        last={last}
+        onOpen={openItem}
         onDownload={handleDownload}
         onDelete={handleDelete}
       />
     ),
-    [profile?.uid, downloadingIds, savedIds, openLink, handleDownload, handleDelete],
+    [profile?.uid, downloadingIds, savedIds, opened, openItem, handleDownload, handleDelete],
   );
 
   if (loading || curriculumLoading) {
     return (
       <LinearGradient colors={[colors.gradientStart, colors.gradientEnd]} style={{ flex: 1 }}>
-        <SafeAreaView style={styles.container} edges={["top"]}>
+        <SafeAreaView style={styles.container} edges={[]}>
           <View style={styles.loadingContainer}>
             <LoadingSpinner />
           </View>
@@ -432,7 +602,7 @@ export default function ResourcesScreen() {
   if (mode === "student" && !(profile?.branch && profile?.admissionYear)) {
     return (
       <LinearGradient colors={[colors.gradientStart, colors.gradientEnd]} style={{ flex: 1 }}>
-        <SafeAreaView style={styles.container} edges={["top"]}>
+        <SafeAreaView style={styles.container} edges={[]}>
           <Text style={styles.emptyText}>Your branch/admission year haven't been set up yet — contact an admin.</Text>
         </SafeAreaView>
       </LinearGradient>
@@ -447,6 +617,7 @@ export default function ResourcesScreen() {
         : `${studentBranch} · Semester ${studentSemester}`;
 
   const searchBar = (
+    <View style={styles.searchRow}>
     <View style={styles.search}>
       <Ionicons name="search" size={18} color={colors.textSecondary} />
       <TextInput
@@ -465,6 +636,10 @@ export default function ResourcesScreen() {
         </TouchableOpacity>
       )}
     </View>
+    <TouchableOpacity style={styles.dlHome} onPress={() => navigation.navigate("MyDownloads")} accessibilityLabel="My downloads">
+      <Ionicons name="download-outline" size={20} color={colors.primary} />
+    </TouchableOpacity>
+    </View>
   );
 
   let body: React.ReactNode;
@@ -477,58 +652,77 @@ export default function ResourcesScreen() {
           contentContainerStyle={styles.list}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
-          ListHeaderComponent={
-            <Text style={styles.resultLine}>
-              {results.length} {results.length === 1 ? "result" : "results"}
-            </Text>
-          }
+          ListHeaderComponent={results.length ? <CardTop title={`${results.length} ${results.length === 1 ? "result" : "results"}`} /> : undefined}
           ListEmptyComponent={<Text style={styles.emptyText}>Nothing matches “{query.trim()}”.</Text>}
-          renderItem={({ item }) => renderRow(item, true)}
+          renderItem={({ item, index }) => renderRow(item, true, index === results.length - 1)}
         />
       </Animated.View>
     );
   } else if (group) {
+    const sortLabel = SORTS.find((x) => x.key === sort)?.label ?? "Sort";
     body = (
       <Animated.View key={`subject-${group.name}`} entering={FadeInRight.duration(220)} style={styles.flex}>
-        <TouchableOpacity style={styles.backRow} onPress={() => setSubject(null)} accessibilityLabel="Back to subjects">
-          <Ionicons name="chevron-back" size={20} color={colors.primary} />
-          <Text style={styles.backText}>All subjects</Text>
-        </TouchableOpacity>
-        <Text style={styles.subjectTitle}>{group.name}</Text>
-        <Text style={styles.subjectMeta}>
-          {group.code ? `${group.code} · ` : ""}
-          {countLabel(group.items.length)}
-        </Text>
-        {typeCounts.length > 1 && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipsScroll} contentContainerStyle={styles.chips}>
-            {[{ type: "all" as Filter, count: group.items.length }, ...typeCounts].map((c) => {
-              const on = activeFilter === c.type;
-              const label = c.type === "all" ? "All" : CHIP_LABEL[c.type as ResourceType];
-              return (
+        <View style={styles.subjectHead}>
+          {!wide && (
+            <TouchableOpacity style={styles.backRow} onPress={() => setSubject(null)} accessibilityLabel="Back to subjects">
+              <Ionicons name="chevron-back" size={20} color={colors.primary} />
+              <Text style={styles.backText}>All subjects</Text>
+            </TouchableOpacity>
+          )}
+          <Text style={styles.subjectTitle} numberOfLines={2}>{group.name}</Text>
+          <View style={styles.metaRow}>
+            <Text style={styles.subjectMeta}>
+              {group.code ? `${group.code} · ` : ""}
+              {countLabel(group.items.length)}
+            </Text>
+            <TouchableOpacity style={styles.sortBtn} onPress={() => setSortOpen(!sortOpen)} accessibilityLabel={`Sort: ${sortLabel}`} accessibilityState={{ expanded: sortOpen }}>
+              <Ionicons name="swap-vertical" size={14} color={colors.primary} />
+              <Text style={styles.sortText}>{sortLabel}</Text>
+              <Ionicons name={sortOpen ? "chevron-up" : "chevron-down"} size={13} color={colors.primary} />
+            </TouchableOpacity>
+          </View>
+          {sortOpen && (
+            <View style={styles.sortMenu}>
+              {SORTS.map((o) => (
                 <TouchableOpacity
-                  key={c.type}
-                  onPress={() => setFilter(c.type)}
-                  style={[styles.chip, on && styles.chipOn]}
-                  accessibilityState={{ selected: on }}
+                  key={o.key}
+                  style={[styles.sortOpt, sort === o.key && styles.sortOptOn]}
+                  onPress={() => {
+                    setSort(o.key);
+                    setSortOpen(false);
+                  }}
+                  accessibilityState={{ selected: sort === o.key }}
                 >
-                  <Text style={[styles.chipText, on && styles.chipTextOn]}>
-                    {label} {c.count}
-                  </Text>
+                  <Text style={[styles.sortOptText, sort === o.key && styles.sortOptTextOn]}>{o.label}</Text>
                 </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-        )}
+              ))}
+            </View>
+          )}
+          {typeCounts.length > 1 && (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipsScroll} contentContainerStyle={styles.chips}>
+              {[{ type: "all" as Filter, count: group.items.length }, ...typeCounts].map((c) => {
+                const on = activeFilter === c.type;
+                const label = c.type === "all" ? "All" : CHIP_LABEL[c.type as ResourceType];
+                return (
+                  <TouchableOpacity key={c.type} onPress={() => setFilter(c.type)} style={[styles.chip, on && styles.chipOn]} accessibilityState={{ selected: on }}>
+                    <Text style={[styles.chipText, on && styles.chipTextOn]}>
+                      {label} {c.count}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          )}
+        </View>
         <SectionList
           sections={sections}
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
           stickySectionHeadersEnabled={false}
-          renderSectionHeader={({ section }) =>
-            sections.length > 1 || activeFilter !== "all" ? <Text style={styles.sectionHeader}>{section.title}</Text> : null
-          }
-          renderItem={({ item }) => renderRow(item, false)}
+          ListHeaderComponent={<ContinueStrip items={continueHere} opened={opened} onOpen={openItem} />}
+          renderSectionHeader={({ section }) => <CardTop title={`${section.title} · ${section.data.length}`} />}
+          renderItem={({ item, index, section }) => renderRow(item, false, index === section.data.length - 1)}
           ListEmptyComponent={<Text style={styles.emptyText}>Nothing has been posted for this subject yet.</Text>}
         />
       </Animated.View>
@@ -539,23 +733,22 @@ export default function ResourcesScreen() {
         <FlatList
           data={groups}
           keyExtractor={(g) => g.name}
-          numColumns={2}
-          columnWrapperStyle={styles.gridRow}
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
             <View>
+              <ContinueStrip items={continueAll.slice(0, 3)} opened={opened} onOpen={openItem} />
               {recent.length > 0 && (
                 <View style={styles.block}>
-                  <Text style={styles.blockTitle}>Recently added</Text>
+                  <Text style={styles.blockLabel}>RECENTLY ADDED</Text>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.recentRow}>
                     {recent.map((r) => (
-                      <RecentCard key={r.id} item={r} onOpen={openLink} />
+                      <RecentCard key={r.id} item={r} onOpen={openItem} />
                     ))}
                   </ScrollView>
                 </View>
               )}
-              {groups.length > 0 && <Text style={styles.blockTitle}>{mode === "faculty" ? "Subjects" : "Your subjects"}</Text>}
+              {groups.length > 0 && <CardTop title={mode === "faculty" ? `Subjects · ${groups.length}` : `Your subjects · ${groups.length}`} />}
             </View>
           }
           ListEmptyComponent={
@@ -564,9 +757,7 @@ export default function ResourcesScreen() {
             </Text>
           }
           renderItem={({ item, index }) => (
-            <View style={styles.gridCell}>
-              <SubjectTile group={item} index={index} onPress={() => openSubject(item.name)} />
-            </View>
+            <SubjectRow group={item} index={index} last={index === groups.length - 1} onPress={() => openSubject(item.name)} />
           )}
         />
       </Animated.View>
@@ -575,16 +766,55 @@ export default function ResourcesScreen() {
 
   return (
     <LinearGradient colors={[colors.gradientStart, colors.gradientEnd]} style={{ flex: 1 }}>
-      <SafeAreaView style={styles.container} edges={["top"]}>
-        <ScreenHeader
-          title="Resources"
-          subtitle={subtitle}
-          actionIcon="download-outline"
-          onAction={() => navigation.navigate("MyDownloads")}
-        />
+      <SafeAreaView style={styles.container} edges={[]}>
+        <Text style={styles.scope} numberOfLines={1}>{subtitle}</Text>
         {loadError && <Text style={styles.errorText}>Couldn't load resources: {loadError}</Text>}
-        {searchBar}
-        {body}
+        {wide ? (
+          <View style={styles.split}>
+            <View style={styles.side}>
+              {searchBar}
+              <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.sideList}>
+                {groups.map((g, i) => {
+                  const on = !q && group?.name === g.name;
+                  const tone = tileTones[i % tileTones.length];
+                  const fresh = g.items.filter(isNew).length;
+                  return (
+                    <TouchableOpacity
+                      key={g.name}
+                      style={[styles.sideItem, on && styles.sideItemOn]}
+                      onPress={() => {
+                        setQuery("");
+                        openSubject(g.name);
+                      }}
+                      accessibilityState={{ selected: on }}
+                      accessibilityLabel={`${g.name}, ${countLabel(g.items.length)}`}
+                    >
+                      <View style={[styles.sideBadge, { backgroundColor: tone.bg }]}>
+                        <Text style={[styles.tileBadgeText, { color: tone.fg }]}>{initials(g.name)}</Text>
+                      </View>
+                      <View style={styles.rowInfo}>
+                        <Text style={styles.rowTitle} numberOfLines={1}>{g.name}</Text>
+                        <Text style={styles.rowMeta}>{g.code ? `${g.code} · ` : ""}{countLabel(g.items.length)}</Text>
+                      </View>
+                      {fresh > 0 && (
+                        <View style={styles.newPill}>
+                          <Text style={styles.newPillText}>{fresh} new</Text>
+                        </View>
+                      )}
+                    </TouchableOpacity>
+                  );
+                })}
+                {!groups.length && <Text style={styles.emptyText}>{mode === "faculty" ? "No resources uploaded yet." : "No curriculum data for this semester yet."}</Text>}
+              </ScrollView>
+            </View>
+            <View style={styles.main}>{body}</View>
+          </View>
+        ) : (
+          <>
+            {searchBar}
+            {body}
+          </>
+        )}
         {mode === "faculty" && !q && (
           <TouchableOpacity style={styles.portalPill} onPress={openFacultyPortal} accessibilityLabel="Upload on the faculty portal">
             <Ionicons name="cloud-upload-outline" size={18} color={colors.onPrimary} />
@@ -604,14 +834,17 @@ const styles = StyleSheet.create({
   emptyText: { ...typography.body, color: colors.textSecondary, textAlign: "center", marginTop: spacing.xl },
   errorText: { ...typography.caption, color: colors.danger, marginBottom: spacing.sm },
 
+  scope: { fontSize: 13, fontWeight: "600", color: colors.textSecondary, marginTop: spacing.sm, marginBottom: spacing.sm },
+  searchRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginBottom: spacing.sm },
+  dlHome: { width: 46, height: 46, borderRadius: radius.md, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   search: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.sm,
     height: 46,
     paddingLeft: 14,
     paddingRight: 4,
-    marginBottom: spacing.md,
     borderRadius: radius.md,
     backgroundColor: colors.surface,
     borderWidth: 1,
@@ -621,7 +854,10 @@ const styles = StyleSheet.create({
   clearBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   resultLine: { ...typography.caption, color: colors.textSecondary, marginBottom: spacing.sm },
 
-  block: { marginBottom: spacing.md },
+  block: { marginTop: spacing.sm },
+  subjRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingVertical: 10, paddingHorizontal: 12 },
+  dim: { color: colors.textSecondary },
+  metaRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm, marginTop: 4 },
   blockTitle: { ...typography.h3, color: colors.textPrimary, marginBottom: spacing.sm },
   recentRow: { gap: spacing.sm, paddingRight: spacing.md },
   recent: {
@@ -657,14 +893,14 @@ const styles = StyleSheet.create({
   tileCount: { marginTop: "auto", paddingTop: 8, fontSize: 12, fontWeight: "500", color: colors.textSecondary },
   tileCountEmpty: { fontStyle: "italic" },
 
-  backRow: { flexDirection: "row", alignItems: "center", gap: 2, height: 40, marginLeft: -4, alignSelf: "flex-start" },
+  backRow: { flexDirection: "row", alignItems: "center", gap: 2, height: 36, marginLeft: -4, alignSelf: "flex-start" },
   backText: { ...typography.caption, fontWeight: "700", color: colors.primary },
-  subjectTitle: { ...typography.h2, color: colors.textPrimary },
+  subjectTitle: { fontSize: 20, lineHeight: 26, fontWeight: "800", color: colors.textPrimary },
   subjectMeta: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },
-  chipsScroll: { flexGrow: 0, marginTop: spacing.md, marginHorizontal: -spacing.md },
-  chips: { gap: spacing.sm, paddingHorizontal: spacing.md, paddingBottom: spacing.xs },
+  chipsScroll: { flexGrow: 0, flexShrink: 0, marginTop: spacing.sm, marginHorizontal: -spacing.md },
+  chips: { gap: spacing.sm, paddingHorizontal: spacing.md, alignItems: "center" },
   chip: {
-    height: 36,
+    height: 34,
     paddingHorizontal: 14,
     borderRadius: radius.full,
     justifyContent: "center",
@@ -685,37 +921,79 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
 
-  row: {
+  cardTop: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.sm,
-    minHeight: 64,
+    justifyContent: "space-between",
+    marginTop: spacing.md,
+    paddingHorizontal: 14,
     paddingVertical: 10,
-    paddingLeft: 12,
-    paddingRight: 6,
-    marginBottom: spacing.sm,
+    borderTopLeftRadius: radius.md,
+    borderTopRightRadius: radius.md,
+    borderWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  cardTitle: { fontSize: 13, fontWeight: "800", color: colors.textPrimary },
+  typePill: { width: 66, height: 24, paddingHorizontal: 4, borderRadius: 8, alignItems: "center", justifyContent: "center" },
+  typePillText: { fontSize: 11, fontWeight: "800" },
+  cardRow: {
+    backgroundColor: colors.surface,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+  },
+  cardRowLast: { borderBottomWidth: 1, borderBottomLeftRadius: radius.md, borderBottomRightRadius: radius.md },
+  rowLine: { flexDirection: "row", alignItems: "center", minHeight: 54, paddingRight: 4 },
+  rowMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8, paddingLeft: 12, minWidth: 0 },
+  ext: { width: 30, height: 36, borderRadius: 6, alignItems: "center", justifyContent: "center" },
+  extText: { fontSize: 9.5, fontWeight: "800", letterSpacing: 0.2 },
+  rowInfo: { flex: 1, gap: 2, minWidth: 0 },
+  rowTitleLine: { flexDirection: "row", alignItems: "center", gap: 6 },
+  rowTitle: { flexShrink: 1, fontSize: 14.5, lineHeight: 19, fontWeight: "700", color: colors.textPrimary },
+  newDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primary },
+  rowMeta: { ...typography.caption, fontSize: 12, color: colors.textSecondary },
+  viewed: { flexDirection: "row", alignItems: "center", gap: 3, marginRight: 4 },
+  viewedText: { fontSize: 11.5, fontWeight: "700", color: colors.success },
+  dlBtn: { width: 44, height: 44, borderRadius: radius.full, alignItems: "center", justifyContent: "center" },
+  dlBtnSaved: { backgroundColor: colors.primary, width: 32, height: 32, marginHorizontal: 6 },
+  moreBtn: { width: 40, height: 44, alignItems: "center", justifyContent: "center" },
+  moreBar: { flexDirection: "row", gap: spacing.sm, paddingHorizontal: 12, paddingBottom: 10, paddingLeft: 54 },
+  moreAction: { flexDirection: "row", alignItems: "center", gap: 6, height: 36, paddingHorizontal: 12, borderRadius: radius.full, backgroundColor: colors.surfaceAlt },
+  moreText: { fontSize: 13, fontWeight: "700", color: colors.primary },
+
+  blockLabel: { fontSize: 11.5, fontWeight: "800", letterSpacing: 0.6, color: colors.textSecondary, marginBottom: spacing.sm },
+  cont: {
+    width: 230,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    padding: 10,
     borderRadius: radius.md,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
   },
-  typePill: { width: 66, height: 24, paddingHorizontal: 4, borderRadius: 8, alignItems: "center", justifyContent: "center" },
-  typePillText: { fontSize: 11, fontWeight: "800" },
-  rowInfo: { flex: 1, gap: 2 },
-  rowTitleLine: { flexDirection: "row", alignItems: "center", gap: 6 },
-  rowTitle: { flexShrink: 1, fontSize: 14.5, lineHeight: 19, fontWeight: "700", color: colors.textPrimary },
-  newDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primary },
-  rowMeta: { ...typography.caption, fontSize: 12, color: colors.textSecondary },
-  dlBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.full,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.surfaceAlt,
-  },
-  dlBtnSaved: { backgroundColor: colors.primary },
-  delBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+
+  subjectHead: { paddingBottom: spacing.sm },
+  toolbar: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginTop: spacing.sm },
+  sortBtn: { flexDirection: "row", alignItems: "center", gap: 4, height: 36, paddingHorizontal: 4 },
+  sortText: { fontSize: 13, fontWeight: "700", color: colors.primary },
+  sortMenu: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, justifyContent: "flex-end", marginTop: spacing.sm },
+  sortOpt: { height: 34, paddingHorizontal: 12, borderRadius: radius.full, justifyContent: "center", backgroundColor: colors.surfaceAlt },
+  sortOptOn: { backgroundColor: colors.primary },
+  sortOptText: { fontSize: 13, fontWeight: "700", color: colors.textPrimary },
+  sortOptTextOn: { color: colors.onPrimary },
+
+  split: { flex: 1, flexDirection: "row", gap: spacing.lg },
+  side: { width: 300 },
+  sideList: { gap: 4, paddingBottom: 96 },
+  sideItem: { flexDirection: "row", alignItems: "center", gap: 10, padding: 10, borderRadius: radius.md, borderWidth: 1, borderColor: "transparent" },
+  sideItemOn: { backgroundColor: colors.surface, borderColor: colors.border },
+  sideBadge: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  main: { flex: 1, minWidth: 0 },
 
   portalPill: {
     position: "absolute",

@@ -182,6 +182,35 @@ export async function loadThemePreference() {
   } catch {}
 }
 
+export function paletteFor(pref: ThemePreference): Palette {
+  const dk = pref === 'dark' || (pref === 'system' && Appearance.getColorScheme() === 'dark');
+  return dk ? dark : light;
+}
+
+const RESTART_KEY = 'cg-theme-restart';
+
+export async function markThemeRestart() {
+  try {
+    if (Platform.OS === 'web') globalThis.sessionStorage?.setItem(RESTART_KEY, '1');
+    else await AsyncStorage.setItem(RESTART_KEY, '1');
+  } catch {}
+}
+
+export async function consumeThemeRestart(): Promise<boolean> {
+  try {
+    if (Platform.OS === 'web') {
+      const v = globalThis.sessionStorage?.getItem(RESTART_KEY);
+      globalThis.sessionStorage?.removeItem(RESTART_KEY);
+      return v === '1';
+    }
+    const v = await AsyncStorage.getItem(RESTART_KEY);
+    if (v) await AsyncStorage.removeItem(RESTART_KEY);
+    return v === '1';
+  } catch {
+    return false;
+  }
+}
+
 export async function saveThemePreference(pref: ThemePreference) {
   try {
     if (Platform.OS === 'web') globalThis.localStorage?.setItem(THEME_KEY, pref);

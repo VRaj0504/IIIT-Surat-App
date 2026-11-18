@@ -25,6 +25,7 @@ import { claimPendingClubLead } from '../firebase/clubsService';
 import { registerForPushNotificationsAsync, clearPushToken } from '../firebase/pushService';
 import { COLLEGE_EMAIL_DOMAIN } from '../config/college';
 import { readCached, writeCached, clearCache } from '../firebase/liveCache';
+import { startLiveConfig } from '../firebase/liveConfig';
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '../firebase/functionsClient';
 
@@ -326,7 +327,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             setProfile(null);
             return;
           }
-          const fresh = snap.data() as UserProfile;
+          const fresh = { ...(snap.data() as UserProfile), uid: firebaseUser.uid };
           writeCached(cacheKey, fresh);
           setProfile(fresh);
         })
@@ -337,8 +338,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setProfileLoadFailed(false);
     try {
       const snap = await getDoc(doc(db, 'users', firebaseUser.uid));
-      if (snap.exists()) writeCached(cacheKey, snap.data() as UserProfile);
-      setProfile(snap.exists() ? (snap.data() as UserProfile) : null);
+      const loaded = snap.exists() ? { ...(snap.data() as UserProfile), uid: firebaseUser.uid } : null;
+      if (loaded) writeCached(cacheKey, loaded);
+      setProfile(loaded);
 
       const passwordOnly =
         firebaseUser.providerData.length > 0 && firebaseUser.providerData.every((p) => p.providerId === 'password');
@@ -399,6 +401,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (user && profile && profile.uid === user.uid) writeCached(`profile:${user.uid}`, profile);
   }, [user, profile]);
+
+  const liveUid = user && profile && profile.uid === user.uid ? user.uid : null;
+  useEffect(() => {
+    startLiveConfig(liveUid);
+  }, [liveUid]);
 
   const retryProfileLoad = useCallback(async () => {
     if (auth.currentUser) await loadProfile(auth.currentUser);

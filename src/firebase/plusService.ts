@@ -14,15 +14,24 @@ export type PlusSub = {
 };
 
 export const PLUS_PRICES: Record<PlusPlan, { amount: number; label: string; per: string }> = {
-  monthly: { amount: 19, label: "Monthly", per: "month" },
-  yearly: { amount: 199, label: "Yearly", per: "year" },
+  monthly: { amount: 49, label: "Monthly", per: "month" },
+  yearly: { amount: 399, label: "Yearly", per: "year" },
 };
+export const FIRST_YEAR_PRICE = 199;
+export function isFirstYear(admissionYear?: number | null) {
+  const ist = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+  const intake = ist.getUTCMonth() >= 6 ? ist.getUTCFullYear() : ist.getUTCFullYear() - 1;
+  return !!admissionYear && Number(admissionYear) === intake;
+}
 export const TRIAL_DAYS = 7;
-export const PLUS_ENABLED: boolean = false;
-export const PLUS_PERKS: { icon: string; title: string; sub: string; route?: "LeavePlanner" | "CgpaPlanner" }[] = [
-  { icon: "airplane-outline", title: "Leave planner", sub: "Pick the days you’ll be away and see your attendance in every subject", route: "LeavePlanner" },
-  { icon: "stats-chart-outline", title: "CGPA planner", sub: "What-if grades, and the SGPA you need to hit a target CGPA", route: "CgpaPlanner" },
-  { icon: "rocket-outline", title: "New tools first", sub: "Every new Plus feature, as soon as it’s ready" },
+export const PLUS_ENABLED: boolean = true;
+export const PREP_URL = "https://collegego-prep.web.app";
+export const PREP_FEATURES: { icon: string; title: string; sub: string }[] = [
+  { icon: "briefcase-outline", title: "Company Prep", sub: "Questions asked by each company, sorted by how often they come up" },
+  { icon: "list-outline", title: "DSA sheet", sub: "Topic by topic, with progress rings and a streak" },
+  { icon: "trophy-outline", title: "Contests", sub: "Timed contests run by faculty and clubs, with a live scoreboard" },
+  { icon: "timer-outline", title: "Mock OA", sub: "A timed set of questions, like a real online assessment" },
+  { icon: "document-text-outline", title: "Resume Check", sub: "Feedback on your resume for the role you want" },
 ];
 
 const toDate = (v: unknown): Date | null => (v instanceof Timestamp ? v.toDate() : null);

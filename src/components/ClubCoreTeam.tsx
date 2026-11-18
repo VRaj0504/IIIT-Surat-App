@@ -1,8 +1,8 @@
-import React, { useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Modal, TextInput, ScrollView, Alert, ActivityIndicator } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { View, Text, StyleSheet, TouchableOpacity, Modal, TextInput, ScrollView, Alert, ActivityIndicator, Keyboard, Platform, useWindowDimensions } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { colors, spacing, radius, typography } from "../theme/theme";
-import { Club, ClubCoreMember, CORE_ROLES, updateClubCoreMembers } from "../firebase/clubsService";
+import { Club, ClubCoreMember, CORE_ROLES, StudentHit, findClubStudents, updateClubCoreMembers } from "../firebase/clubsService";
 
 const SHOWN = 4;
 
@@ -23,13 +23,69 @@ export default function ClubCoreTeam({ club, canEdit }: { club: Club; canEdit: b
   const [draft, setDraft] = useState<ClubCoreMember[]>([]);
   const [rolePickerFor, setRolePickerFor] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const [q, setQ] = useState("");
+  const [hits, setHits] = useState<StudentHit[]>([]);
+  const [looking, setLooking] = useState(false);
+  const [searchError, setSearchError] = useState("");
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [kb, setKb] = useState(0);
+  const { height: winH } = useWindowDimensions();
+
+  useEffect(() => {
+    if (!editing) return;
+    const showEv = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEv = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+    const a = Keyboard.addListener(showEv, (e) => setKb(e.endCoordinates.height));
+    const b = Keyboard.addListener(hideEv, () => setKb(0));
+    return () => {
+      a.remove();
+      b.remove();
+      setKb(0);
+    };
+  }, [editing]);
+  const listMax = Math.max(140, Math.min(420, winH - kb - 260));
+
+  useEffect(() => {
+    if (!searching) return;
+    if (timer.current) clearTimeout(timer.current);
+    const term = q.trim();
+    if (term.length < 2) {
+      setHits([]);
+      setLooking(false);
+      return;
+    }
+    setLooking(true);
+    timer.current = setTimeout(() => {
+      findClubStudents(club.id, term)
+        .then((r) => {
+          setHits(r);
+          setSearchError("");
+        })
+        .catch((e) => setSearchError(e?.message ?? "Couldn't search right now."))
+        .finally(() => setLooking(false));
+    }, 300);
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, [q, searching, club.id]);
+
+  const addHit = (h: StudentHit) => {
+    setDraft((d) => (d.some((m) => m.regNo === h.regNo) ? d : [...d, { name: h.name, role: "Core member", uid: h.uid, regNo: h.regNo, branch: h.branch }]));
+    setSearching(false);
+    setQ("");
+    setHits([]);
+  };
 
   if (members.length === 0 && !canEdit) return null;
 
   const visible = expanded ? members : members.slice(0, SHOWN);
 
   const startEdit = () => {
-    setDraft(members.length ? members.map((m) => ({ ...m })) : [{ name: "", role: "Co-lead" }]);
+    setDraft(members.map((m) => ({ ...m })));
+    setSearching(members.length === 0);
+    setQ("");
+    setHits([]);
     setEditing(true);
   };
 
@@ -70,7 +126,7 @@ export default function ClubCoreTeam({ club, canEdit }: { club: Club; canEdit: b
                   {m.name}
                 </Text>
                 <Text style={styles.role} numberOfLines={1}>
-                  {m.role}
+                  {m.branch ? `${m.role} · ${m.branch}` : m.role}
                 </Text>
               </View>
             </View>
@@ -84,8 +140,8 @@ export default function ClubCoreTeam({ club, canEdit }: { club: Club; canEdit: b
       )}
 
       <Modal visible={editing} animationType="slide" transparent onRequestClose={() => setEditing(false)}>
-        <View style={styles.backdrop}>
-          <View style={styles.sheet}>
+        <View style={[styles.backdrop, { paddingBottom: Platform.OS === "web" ? 0 : kb }]}>
+          <View style={[styles.sheet, kb > 0 && { paddingBottom: spacing.md }]}>
             <View style={styles.headerRow}>
               <Text style={styles.sheetTitle}>Core team</Text>
               <TouchableOpacity onPress={() => setEditing(false)} hitSlop={8}>
@@ -93,7 +149,7 @@ export default function ClubCoreTeam({ club, canEdit }: { club: Club; canEdit: b
               </TouchableOpacity>
             </View>
             {rolePickerFor !== null ? (
-              <ScrollView style={{ maxHeight: 420 }}>
+              <ScrollView style={{ maxHeight: listMax }}>
                 <Text style={styles.empty}>Pick a role for {draft[rolePickerFor]?.name || "this member"}</Text>
                 {CORE_ROLES.map((r) => (
                   <TouchableOpacity
@@ -108,18 +164,67 @@ export default function ClubCoreTeam({ club, canEdit }: { club: Club; canEdit: b
                   </TouchableOpacity>
                 ))}
               </ScrollView>
+            ) : searching ? (
+              <View>
+                <TextInput
+                  style={[styles.input, styles.search]}
+                  placeholder="Search roll number or name"
+                  placeholderTextColor={colors.textSecondary}
+                  value={q}
+                  onChangeText={setQ}
+                  autoFocus
+                  autoCapitalize="characters"
+                />
+                <ScrollView style={{ maxHeight: Math.max(120, listMax - 70) }} keyboardShouldPersistTaps="handled">
+                  {looking && <ActivityIndicator color={colors.primary} style={{ marginTop: spacing.md }} />}
+                  {!looking && searchError ? <Text style={styles.empty}>{searchError}</Text> : null}
+                  {!looking && !searchError && q.trim().length >= 2 && hits.length === 0 && <Text style={styles.empty}>No student found.</Text>}
+                  {hits.map((h) => {
+                    const added = draft.some((m) => m.regNo === h.regNo);
+                    return (
+                      <TouchableOpacity key={h.regNo} style={styles.hit} disabled={added} onPress={() => addHit(h)}>
+                        <View style={styles.avatar}>
+                          <Text style={styles.avatarText}>{initials(h.name)}</Text>
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.name} numberOfLines={1}>{h.name}</Text>
+                          <Text style={styles.role} numberOfLines={1}>
+                            {h.regNo} · {h.branch} {h.section}
+                            {h.uid ? "" : " · not on the app yet"}
+                          </Text>
+                        </View>
+                        {added ? <Text style={styles.addedText}>Added</Text> : <Ionicons name="add-circle" size={22} color={colors.primary} />}
+                      </TouchableOpacity>
+                    );
+                  })}
+                </ScrollView>
+                {draft.length > 0 && (
+                  <TouchableOpacity style={styles.addRow} onPress={() => setSearching(false)}>
+                    <Ionicons name="arrow-back" size={16} color={colors.primary} />
+                    <Text style={styles.editLink}>Back to the team</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
             ) : (
-            <ScrollView style={{ maxHeight: 420 }} keyboardShouldPersistTaps="handled">
+            <ScrollView style={{ maxHeight: listMax }} keyboardShouldPersistTaps="handled">
+              {draft.length === 0 && <Text style={styles.empty}>No members yet.</Text>}
               {draft.map((m, i) => (
-                <View key={i} style={styles.editRow}>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="Full name"
-                    placeholderTextColor={colors.textSecondary}
-                    value={m.name}
-                    maxLength={50}
-                    onChangeText={(t) => setDraft((d) => d.map((x, j) => (j === i ? { ...x, name: t } : x)))}
-                  />
+                <View key={m.regNo ?? `n${i}`} style={styles.editRow}>
+                  {m.regNo ? (
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.name} numberOfLines={1}>{m.name}</Text>
+                      <Text style={styles.role} numberOfLines={1}>{m.regNo}{m.branch ? ` · ${m.branch}` : ""}</Text>
+                    </View>
+                  ) : (
+                    <TextInput
+                      style={styles.input}
+                      placeholder="Full name"
+                      placeholderTextColor={colors.textSecondary}
+                      value={m.name}
+                      maxLength={50}
+                      onChangeText={(t) => setDraft((d) => d.map((x, j) => (j === i ? { ...x, name: t } : x)))}
+                    />
+                  )}
                   <TouchableOpacity style={styles.roleButton} onPress={() => setRolePickerFor(i)}>
                     <Text style={styles.roleButtonText} numberOfLines={1}>
                       {m.role}
@@ -131,8 +236,11 @@ export default function ClubCoreTeam({ club, canEdit }: { club: Club; canEdit: b
                   </TouchableOpacity>
                 </View>
               ))}
+              {draft.some((m) => !m.regNo && m.name.trim()) && (
+                <Text style={[styles.empty, { marginTop: spacing.sm }]}>Members without a roll number don't get notified. Remove them and add them again from search to link them.</Text>
+              )}
               {draft.length < 20 && (
-                <TouchableOpacity style={styles.addRow} onPress={() => setDraft((d) => [...d, { name: "", role: "Core member" }])}>
+                <TouchableOpacity style={styles.addRow} onPress={() => setSearching(true)}>
                   <Ionicons name="add-circle-outline" size={18} color={colors.primary} />
                   <Text style={styles.editLink}>Add a member</Text>
                 </TouchableOpacity>
@@ -217,6 +325,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   saveText: { color: colors.onPrimary, fontWeight: "800" },
+  search: { flex: 0, marginTop: spacing.sm, paddingVertical: 10 },
+  hit: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  addedText: { fontSize: 12, fontWeight: "700", color: colors.textSecondary },
   roleOption: { paddingVertical: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   roleOptionText: { ...typography.body, color: colors.textPrimary },
 });

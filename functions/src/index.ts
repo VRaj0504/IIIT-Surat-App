@@ -60,3 +60,13 @@ export {sendExamEvePush, sendWeeklyAttendancePush, sendAttendanceNudgePush} from
 export {notifyContentReport} from "./notifyContentReport";
 export {prepCounts} from "./prepCounts";
 export {prepLeaderboard, prepLadder} from "./prepExtras";
+export {prepAssistant} from "./prepAssistant";
+export {prepHint, resumeCheck} from "./prepPlusTools";
+export {sheetPreview, sheetAiRead, sheetLinkSave, sheetImportFile, sheetSyncNow, sheetUnlink, sheetSyncAll} from "./sheetSync";
+export {contestJoin, contestBeat, contestRun, contestSubmit, labContestSubmit, contestAdmin} from "./contest";
+export {contestTests} from "./contestTests";
+export {libraryBuild, libraryImport} from "./problemLibrary";
+export {prepSeen, prepStats, prepPeople} from "./prepStats";
+export {adminOps} from "./adminOps";
+export {clubFindStudent, sendClubMemberPush} from "./clubMembers";
+export {clubFormSave, clubFormSubmit, clubFormWithdraw, clubFormSetStatus} from "./clubForms";

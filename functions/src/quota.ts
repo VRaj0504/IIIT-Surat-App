@@ -1,7 +1,7 @@
 import {getFirestore, FieldValue} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
 
-export async function useDailyQuota(uid: string, key: string, limit: number): Promise<void> {
+export async function useDailyQuota(uid: string, key: string, limit: number, what = "scans"): Promise<void> {
   const day = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
   const ref = getFirestore().collection("aiUsage").doc(`${uid}_${key}_${day}`);
   const allowed = await getFirestore().runTransaction(async (tx) => {
@@ -12,6 +12,6 @@ export async function useDailyQuota(uid: string, key: string, limit: number): Pr
     return true;
   });
   if (!allowed) {
-    throw new HttpsError("resource-exhausted", `Daily limit reached (${limit} scans a day). Try again tomorrow.`);
+    throw new HttpsError("resource-exhausted", `Daily limit reached (${limit} ${what} a day). Try again tomorrow.`);
   }
 }

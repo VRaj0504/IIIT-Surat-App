@@ -1,5 +1,7 @@
-import React, { useState } from "react";
-import { View, Text, StyleSheet, Alert, Switch, ScrollView, Image, Linking, ActivityIndicator, Platform, Appearance } from "react-native";
+import React, { useEffect, useState } from "react";
+import { subscribeToMyClubs, type Club } from "../firebase/clubsService";
+import { STATUS_LABEL, subscribeToMyRegistrations, type Registration } from "../firebase/clubFormsService";
+import { View, Text, StyleSheet, Alert, Switch, ScrollView, Image, Linking, ActivityIndicator, Platform, Appearance, Modal } from "react-native";
 import { httpsCallable } from "firebase/functions";
 import { functions } from "../firebase/functionsClient";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -7,13 +9,12 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
-import { colors, spacing, typography, themePreference, saveThemePreference, type ThemePreference } from "../theme/theme";
+import { colors, spacing, typography, themePreference, saveThemePreference, markThemeRestart, paletteFor, type ThemePreference } from "../theme/theme";
 import { canPreviewRoles, useAuth } from "../context/AuthContext";
 import { getCurrentSemester } from "../utils/academicInfo";
 import TapCard from "../components/TapCard";
 import { openFacultyPortal } from "../utils/portal";
 import { restartApp } from "../utils/restartApp";
-import { usePlusAccess } from "../hooks/usePlus";
 import { PRIVACY_POLICY_URL } from "../config/college";
 import { useTabBarSpace } from "../utils/tabBarSpace";
 
@@ -63,6 +64,17 @@ function initialsOf(name: string): string {
 export default function ProfileScreen() {
   const tabSpace = useTabBarSpace();
   const { profile, logOut, previewRole, setPreviewRole } = useAuth();
+  const [myClubs, setMyClubs] = useState<{ club: Club; role: string }[]>([]);
+  useEffect(() => {
+    if (!profile?.uid) return;
+    return subscribeToMyClubs(profile.uid, setMyClubs);
+  }, [profile?.uid]);
+  const [myRegs, setMyRegs] = useState<Registration[]>([]);
+  const [allRegs, setAllRegs] = useState(false);
+  useEffect(() => {
+    if (!profile?.uid) return;
+    return subscribeToMyRegistrations(profile.uid, setMyRegs);
+  }, [profile?.uid]);
   const navigation = useNavigation<NavProp>();
   const isStudent = profile?.role === "student";
   const semester =
@@ -79,25 +91,25 @@ export default function ProfileScreen() {
   const chooseTheme = async (v: ThemePreference) => {
     setThemeChoice(v);
     await saveThemePreference(v);
+    await markThemeRestart();
     setApplyingTheme(true);
-    // Short pause so the switch visibly flips before the app restarts with the new colours.
     setTimeout(async () => {
       const ok = await restartApp();
       if (!ok) {
         setApplyingTheme(false);
         Alert.alert("Theme saved", "Close and reopen the app to apply it.");
       }
-    }, 600);
+    }, 450);
   };
-  const plusOpen = usePlusAccess();
+  const target = paletteFor(themeChoice);
   const groups = React.useMemo(
     () =>
       GROUPS.map((g, i) =>
-        i === 0 && plusOpen && isStudent
-          ? { ...g, rows: [{ label: "CollegeGo Plus", sub: "Extra tools for students", icon: "sparkles-outline" as const, route: "Plus" as const, tone: "blue" as const }, ...g.rows] }
+        i === 0 && isStudent
+          ? { ...g, rows: [{ label: "CollegeGo Prep", sub: "Placement prep, contests and company questions", icon: "rocket-outline" as const, route: "Plus" as const, tone: "blue" as const }, ...g.rows] }
           : g,
       ),
-    [plusOpen, isStudent],
+    [isStudent],
   );
 
   const handleDelete = () => {
@@ -155,6 +167,12 @@ export default function ProfileScreen() {
 
   return (
     <View style={styles.page}>
+      <Modal visible={applyingTheme} transparent animationType="fade" statusBarTranslucent>
+        <View style={[styles.themeCover, { backgroundColor: target.background }]}>
+          <Ionicons name={darkOn ? "moon" : "sunny"} size={34} color={target.primary} />
+          <Text style={[styles.themeCoverText, { color: target.textPrimary }]}>{darkOn ? "Switching to dark theme" : "Switching to light theme"}</Text>
+        </View>
+      </Modal>
       <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
         <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: tabSpace }]} showsVerticalScrollIndicator={false}>
           <Text style={styles.h1}>Profile</Text>
@@ -201,6 +219,61 @@ export default function ProfileScreen() {
               </View>
               <Ionicons name="open-outline" size={18} color={colors.textSecondary} />
             </TapCard>
+          )}
+
+          {myClubs.length > 0 && (
+            <View>
+              <Text style={styles.groupTitle}>Your clubs</Text>
+              <View style={styles.card}>
+                {myClubs.map(({ club, role }, i) => (
+                  <TapCard
+                    key={club.id}
+                    style={[styles.row, i > 0 && styles.rowDivider]}
+                    onPress={() => navigation.navigate("ClubDetail", { clubId: club.id, clubName: club.name })}
+                  >
+                    <View style={[styles.rowIcon, { backgroundColor: colors.tile.lilac.bg }]}>
+                      <Ionicons name="people-outline" size={18} color={colors.tile.lilac.fg} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.rowLabel}>{club.name}</Text>
+                      <Text style={styles.rowSub}>{role}</Text>
+                    </View>
+                    <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+                  </TapCard>
+                ))}
+              </View>
+            </View>
+          )}
+
+          {myRegs.length > 0 && (
+            <View>
+              <Text style={styles.groupTitle}>Your registrations</Text>
+              <View style={styles.card}>
+                {(allRegs ? myRegs : myRegs.slice(0, 4)).map((r, i) => (
+                  <TapCard
+                    key={r.id}
+                    style={[styles.row, i > 0 && styles.rowDivider]}
+                    onPress={() => navigation.navigate("FormFill", { formId: r.formId })}
+                  >
+                    <View style={[styles.rowIcon, { backgroundColor: r.status === "selected" ? colors.successBg : colors.tile.mint.bg }]}>
+                      <Ionicons name={r.status === "selected" ? "trophy-outline" : "clipboard-outline"} size={18} color={r.status === "selected" ? colors.successFg : colors.tile.mint.fg} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.rowLabel} numberOfLines={1}>{r.formTitle}</Text>
+                      <Text style={styles.rowSub} numberOfLines={1}>
+                        {r.clubName} · {r.status === "submitted" ? "Responded" : STATUS_LABEL[r.status]}
+                      </Text>
+                    </View>
+                    <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+                  </TapCard>
+                ))}
+                {myRegs.length > 4 && (
+                  <TapCard style={[styles.row, styles.rowDivider]} onPress={() => setAllRegs((v) => !v)}>
+                    <Text style={[styles.rowLabel, { color: colors.primary }]}>{allRegs ? "Show less" : `Show all ${myRegs.length}`}</Text>
+                  </TapCard>
+                )}
+              </View>
+            </View>
           )}
 
           {groups.map((g) => (
@@ -302,6 +375,8 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  themeCover: { flex: 1, alignItems: "center", justifyContent: "center", gap: 14 },
+  themeCoverText: { fontSize: 16, fontWeight: "700" },
   portalCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.surface, borderRadius: 20, padding: 14, marginTop: 14 },
   page: { flex: 1, backgroundColor: colors.background },
   scroll: { paddingHorizontal: 18, paddingTop: spacing.md, paddingBottom: 110 },

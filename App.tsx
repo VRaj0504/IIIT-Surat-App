@@ -8,7 +8,7 @@ import AuthNavigator from './src/navigation/AuthNavigator';
 import CompleteProfileScreen from './src/screens/auth/CompleteProfileScreen';
 import VerifyEmailScreen from './src/screens/auth/VerifyEmailScreen';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
-import { colors, isDark } from './src/theme/theme';
+import { colors, isDark, consumeThemeRestart } from './src/theme/theme';
 import WebShell from './src/components/WebShell';
 import { linking, formatDocumentTitle } from './src/navigation/linking';
 import LoadingSpinner from "./src/components/LoadingSpinner";
@@ -38,6 +38,11 @@ setTimeout(hideSplash, 4000);
 
 const navigationRef = createNavigationContainerRef<any>();
 
+let backToProfile = false;
+consumeThemeRestart().then((v) => {
+  backToProfile = v;
+});
+
 const navTheme = {
   ...(isDark ? DarkTheme : DefaultTheme),
   colors: {
@@ -57,7 +62,7 @@ function Gate() {
   const booting = initializing || (user && profileLoading);
 
   React.useEffect(() => {
-    if (!initializing) hideSplash();
+    if (!initializing) setTimeout(hideSplash, backToProfile ? 300 : 0);
   }, [initializing]);
 
   if (booting) {
@@ -107,6 +112,13 @@ export default function App() {
   const lastTracked = React.useRef<string | undefined>(undefined);
   const syncRoute = () => {
     const name = navigationRef.getCurrentRoute()?.name;
+    if (backToProfile && name && Platform.OS !== 'web' && navigationRef.getRootState()?.routeNames?.includes('Tabs')) {
+      backToProfile = false;
+      if (name !== 'Profile') {
+        navigationRef.navigate('Tabs', { screen: 'Profile' });
+        return;
+      }
+    }
     setCurrentRoute(name);
     setErrorScreen(name);
     if (name !== lastTracked.current) {

@@ -1,6 +1,5 @@
 import { Platform } from "react-native";
 import type { LinkingOptions } from "@react-navigation/native";
-import { PLUS_ENABLED } from "../firebase/plusService";
 
 export const linking: LinkingOptions<any> | undefined =
   Platform.OS === "web"
@@ -49,6 +48,9 @@ export const linking: LinkingOptions<any> | undefined =
       CounsellingQueue: 'counselling-queue',
       CreateClub: 'create-club',
       PostEvent: 'post-event',
+      FormBuilder: 'form-builder',
+      FormFill: 'form/:formId',
+      FormResponses: 'form/:formId/responses',
       PostNotice: 'post-notice',
       EditProfile: 'edit-profile',
       NotificationSettings: 'notification-settings',
@@ -60,7 +62,8 @@ export const linking: LinkingOptions<any> | undefined =
       About: 'about',
       SOS: 'sos',
       SosAlerts: 'sos-alerts',
-      ...(PLUS_ENABLED ? { Plus: 'plus', LeavePlanner: 'leave-planner', CgpaPlanner: 'cgpa-planner' } : {}),
+      Plus: 'prep',
+      LeavePlanner: 'leave-planner',
           },
         },
       }

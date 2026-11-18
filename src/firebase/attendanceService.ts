@@ -23,6 +23,8 @@ export type AttendanceSession = {
   kind?: "lecture" | "lab";
   onlyEnrollmentNumbers?: string[];
   batchLabel?: string;
+  source?: string | null;
+  totalsHeld?: number | null;
   markedBy: string;
   markedAt: any;
 };
@@ -137,6 +139,7 @@ export type AttendanceDay = {
   status: "present" | "absent" | "excused" | "event";
   /** Event name when an approved event excusal covers this class. */
   eventName?: string;
+  total?: { attended: number; held: number };
 };
 
 export const ATTENDANCE_TARGET = 75;
@@ -220,6 +223,18 @@ export async function getMyAttendance(params: {
       params.medicalExcusedSessions?.has(`${d.subjectCode}|${d.date}`) ||
       params.medicalExcusedSessions?.has(`*|${d.date}`);
     if (!absent || excused) entry.present += w;
+    if (d.source === "totals") {
+      const tot = entry.days.find((x) => x.total && x.date === d.date);
+      if (tot?.total) {
+        tot.total.held += w;
+        if (!absent || excused) tot.total.attended += w;
+      } else {
+        entry.days.push({ date: d.date, lecture: 0, hours: w, status: "present", total: { attended: !absent || excused ? w : 0, held: w } });
+      }
+      if (!entry.last || d.date > entry.last) entry.last = d.date;
+      bySubject.set(key, entry);
+      return;
+    }
     entry.days.push({
       date: d.date,
       lecture: d.lecture ?? 1,

@@ -30,6 +30,7 @@ import {
   EVENT_CATEGORIES,
 } from "../firebase/clubsService";
 import { SelectField, SheetPicker } from "../components/ui";
+import { ClubForm, subscribeToClubForms } from "../firebase/clubFormsService";
 import { subscribeToAllTimetables } from "../firebase/timetableService";
 import { getRoomAvailability } from "../utils/roomAvailability";
 
@@ -75,7 +76,14 @@ function PostEventScreenInner() {
       : "",
   );
   const [link, setLink] = useState(editingEvent?.link ?? "");
-  const [sheet, setSheet] = useState<null | "time" | "venue" | "category">(null);
+  const [sheet, setSheet] = useState<null | "time" | "venue" | "category" | "form">(null);
+  const [forms, setForms] = useState<ClubForm[]>([]);
+  const [formId, setFormId] = useState<string>(editingEvent?.formId ?? "");
+  useEffect(() => subscribeToClubForms(clubId, setForms), [clubId]);
+  const formChoices = useMemo(
+    () => [{ id: "", title: "No form" }, ...forms.map((f) => ({ id: f.id, title: f.title })), { id: "__new", title: "Make a new form…" }],
+    [forms],
+  );
   const [rooms, setRooms] = useState<string[]>([]);
   const initialVenue = editingEvent?.venue ?? "";
   const [venue, setVenue] = useState(initialVenue);
@@ -133,7 +141,7 @@ function PostEventScreenInner() {
           description.trim(),
           dateTime,
           link.trim(),
-          { venue: finalVenue || null, category: category || null },
+          { venue: finalVenue || null, category: category || null, formId: formId || null },
         );
       } else {
         await createEvent(
@@ -145,7 +153,7 @@ function PostEventScreenInner() {
           link.trim(),
           user.uid,
           profile.name,
-          { venue: finalVenue || null, category: category || null },
+          { venue: finalVenue || null, category: category || null, formId: formId || null },
         );
       }
       navigation.goBack();
@@ -245,8 +253,16 @@ function PostEventScreenInner() {
               onPress={() => setSheet("category")}
             />
 
+            <SelectField
+              label="Registration form (optional)"
+              value={formId ? forms.find((f) => f.id === formId)?.title ?? "Form" : null}
+              placeholder="No form"
+              icon="clipboard-outline"
+              onPress={() => setSheet("form")}
+            />
+
             <Text style={styles.label}>
-              Drive / Registration Link (optional)
+              {formId ? "Other link (optional)" : "Drive / Registration Link (optional)"}
             </Text>
             <TextInput
               style={styles.input}
@@ -307,6 +323,16 @@ function PostEventScreenInner() {
           onPick={setVenue}
           onClose={() => setSheet(null)}
           searchable
+        />
+        <SheetPicker
+          visible={sheet === "form"}
+          title="Registration form"
+          items={formChoices}
+          keyOf={(f) => f.id}
+          labelOf={(f) => f.title}
+          selectedKey={formId}
+          onPick={(f) => (f.id === "__new" ? navigation.navigate("FormBuilder", { clubId, clubName }) : setFormId(f.id))}
+          onClose={() => setSheet(null)}
         />
         <SheetPicker
           visible={sheet === "category"}

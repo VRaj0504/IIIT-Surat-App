@@ -2,9 +2,9 @@ import {onDocumentWritten} from "firebase-functions/v2/firestore";
 import {FieldValue, getFirestore} from "firebase-admin/firestore";
 
 // Company Prep website: keeps each company's counters (questions, topics, difficulty, rounds) and the
-// contributor leaderboard in step with prepQuestions. Also decides which campus summaries are free:
-// the first FREE_PER_COMPANY campus questions of each company stay readable without Plus.
-const FREE_PER_COMPANY = 3;
+// contributor leaderboard in step with prepQuestions. Also decides which questions are free:
+// campus questions are always listed for college members, and the FREE_PER_COMPANY most frequently asked community questions are free for everyone.
+const FREE_PER_COMPANY = 5;
 
 type Q = {
   companySlug?: string;
@@ -15,6 +15,9 @@ type Q = {
   contributorUid?: string;
   contributorName?: string;
   createdAt?: FirebaseFirestore.Timestamp;
+  title?: string;
+  free?: boolean;
+  frequency?: number;
 };
 
 async function recountCompany(slug: string) {
@@ -26,6 +29,7 @@ async function recountCompany(slug: string) {
   let campus = 0;
   let last = 0;
   const campusDocs: {id: string; at: number}[] = [];
+  const ranked: {id: string; campus: boolean; at: number; title: string; free: boolean; freq: number}[] = [];
   snap.docs.forEach((d) => {
     const q = d.data() as Q;
     (q.topics ?? []).forEach((t) => (topics[t] = (topics[t] ?? 0) + 1));
@@ -33,6 +37,7 @@ async function recountCompany(slug: string) {
     if (q.round) rounds[q.round] = (rounds[q.round] ?? 0) + 1;
     const at = q.createdAt?.toMillis?.() ?? 0;
     last = Math.max(last, at);
+    ranked.push({id: d.id, campus: q.source === "campus", at, title: String(q.title ?? ""), free: q.free === true, freq: typeof q.frequency === "number" ? q.frequency : -1});
     if (q.source === "campus") {
       campus++;
       campusDocs.push({id: d.id, at});
@@ -56,6 +61,17 @@ async function recountCompany(slug: string) {
     batch.set(db.collection("prepQuestionDetails").doc(c.id), {free: i < FREE_PER_COMPANY}, {merge: true}),
   );
   if (campusDocs.length) await batch.commit();
+
+  const community = ranked.filter((q) => !q.campus).sort((a, b) => b.freq - a.freq || a.at - b.at || a.title.localeCompare(b.title));
+  const want = new Map<string, boolean>();
+  ranked.forEach((q) => want.set(q.id, q.campus));
+  community.forEach((q, i) => want.set(q.id, i < FREE_PER_COMPANY));
+  const flips = ranked.filter((q) => q.free !== want.get(q.id));
+  for (let i = 0; i < flips.length; i += 400) {
+    const b = db.batch();
+    flips.slice(i, i + 400).forEach((q) => b.update(db.collection("prepQuestions").doc(q.id), {free: !q.free}));
+    await b.commit();
+  }
 }
 
 async function recountContributor(uid: string, name?: string) {

@@ -9,6 +9,8 @@ import { colors } from '../theme/theme';
 import type { RootTabParamList } from './types';
 import { useWebLayout } from '../utils/useWebLayout';
 import { tabBarBottom } from '../utils/tabBarSpace';
+import FeatureGate from '../components/FeatureGate';
+import { routeOff, useLiveFeatures } from '../firebase/liveConfig';
 
 import HomeScreen from '../screens/HomeScreen';
 import TimetableScreen from '../screens/TimetableScreen';
@@ -43,6 +45,11 @@ function AppTabBar({ state, navigation }: BottomTabBarProps) {
   const lift = useRef(new Animated.Value(1)).current;
   const placed = useRef(false);
   const dragging = useRef(false);
+  const live = useLiveFeatures();
+  const hiddenKey = state.routes.filter((r) => routeOff(r.name, live)).map((r) => r.name).join(',');
+  useEffect(() => {
+    setXs([]);
+  }, [hiddenKey]);
 
   const xsRef = useRef<number[]>([]);
   const indexRef = useRef(state.index);
@@ -79,11 +86,12 @@ function AppTabBar({ state, navigation }: BottomTabBarProps) {
 
   const nearest = (x: number) => {
     const list = xsRef.current;
-    let best = 0;
+    let best = -1;
     list.forEach((v, i) => {
-      if (Math.abs(v - x) < Math.abs(list[best] - x)) best = i;
+      if (v === undefined) return;
+      if (best < 0 || Math.abs(v - x) < Math.abs(list[best] - x)) best = i;
     });
-    return best;
+    return Math.max(0, best);
   };
 
   const pan = useMemo(
@@ -101,7 +109,7 @@ function AppTabBar({ state, navigation }: BottomTabBarProps) {
           Animated.spring(lift, { toValue: 1.14, useNativeDriver: true, damping: 12, stiffness: 240 }).start();
         },
         onPanResponderMove: (_e, g) => {
-          const list = xsRef.current;
+          const list = xsRef.current.filter((v) => v !== undefined);
           if (list.length === 0) return;
           const min = Math.min(...list);
           const max = Math.max(...list);
@@ -173,6 +181,7 @@ function AppTabBar({ state, navigation }: BottomTabBarProps) {
             ]}
           />
           {state.routes.map((route, index) => {
+            if (routeOff(route.name, live) && index !== state.index) return null;
             const focused = lit === index;
             const name = route.name as keyof RootTabParamList;
             return (
@@ -216,6 +225,7 @@ export default function TabNavigator() {
   const { isDesktop } = useWebLayout();
   return (
     <Tab.Navigator
+      screenLayout={({ children, route }) => <FeatureGate route={route.name}>{children}</FeatureGate>}
       tabBar={(props) => (isDesktop ? null : <AppTabBar {...props} />)}
       screenOptions={{
         headerShown: false,

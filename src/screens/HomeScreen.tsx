@@ -37,6 +37,8 @@ import { subscribeToLeaveRequestsForFaculty, subscribeToMyTeacherAcks } from '..
 import { subscribeMedicalQueue } from '../firebase/medicalService';
 import { subscribeToClassChanges, findClassChange, isoDate, ClassChange } from '../firebase/classChangesService';
 import { useTabBarSpace } from "../utils/tabBarSpace";
+import { routeOff, useLiveFeatures } from '../firebase/liveConfig';
+import LiveBanner from '../components/LiveBanner';
 
 type NavProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -243,12 +245,17 @@ function MobileHome() {
   const isFaculty = (previewRole ?? profile?.role) === 'faculty';
   const attendance = useAttendanceSummary(profile, !isFaculty);
   const canScan = !!(profile as { messCounter?: boolean } | null)?.messCounter || !!profile?.isAdmin;
-  const sections = isFaculty
-    ? canScan
-      ? facultySections
-      : facultySections.filter((s) => s.title !== 'Mess Counter')
-    : studentSections;
-  const bento = isFaculty ? facultyBento : studentBento;
+  const live = useLiveFeatures();
+  const sections = useMemo(
+    () =>
+      (isFaculty ? (canScan ? facultySections : facultySections.filter((s) => s.title !== 'Mess Counter')) : studentSections)
+        .map((s) => ({ ...s, tiles: s.tiles.filter((t) => !routeOff(t.route, live)) }))
+        .filter((s) => s.tiles.length > 0),
+    [isFaculty, canScan, live],
+  );
+  const baseBento = isFaculty ? facultyBento : studentBento;
+  const bento = { ...baseBento, chips: baseBento.chips.filter((c) => !routeOff(c.route, live)) };
+  const quick = facultyQuick.filter((c) => !routeOff(c.route, live));
   const now = useNow();
 
   const todayName = now.toLocaleDateString('en-US', { weekday: 'long' });
@@ -443,7 +450,7 @@ function MobileHome() {
                 Hi, {firstName}
               </Text>
             </View>
-            {!isFaculty && (
+            {!isFaculty && !routeOff('SOS', live) && (
               <TapCard style={styles.sosPill} onPress={() => go('SOS')} accessibilityLabel="Emergency SOS">
                 <Ionicons name="alert-circle" size={16} color="#FFFFFF" />
                 <Text style={styles.sosPillText}>SOS</Text>
@@ -464,6 +471,8 @@ function MobileHome() {
           <Text style={styles.subGreeting}>
             {weekday} · {classesLabel}
           </Text>
+
+          <LiveBanner />
 
           {activeSos.length > 0 && (
             <TapCard style={styles.sosBanner} onPress={() => go('SosAlerts')}>
@@ -490,7 +499,7 @@ function MobileHome() {
 
           {isFaculty && (
             <View style={styles.quickRow}>
-              {facultyQuick.map((c) => (
+              {quick.map((c) => (
                 <TapCard key={c.label} style={styles.quickItem} onPress={() => go(c.route)} accessibilityLabel={c.label}>
                   <View style={[styles.quickIcon, { backgroundColor: colors.tile[c.tone].bg }]}>
                     <Ionicons name={c.icon} size={22} color={colors.tile[c.tone].fg} />

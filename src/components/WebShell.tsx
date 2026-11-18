@@ -9,6 +9,8 @@ import { useInboxUnread } from "../hooks/useInboxUnread";
 import { openFacultyPortal } from "../utils/portal";
 import { useFacultyWaiting } from "../hooks/useFacultyWaiting";
 import { subscribeToNotices, Notice } from "../firebase/noticesService";
+import { routeOff, useLiveFeatures } from "../firebase/liveConfig";
+import LiveBanner from "./LiveBanner";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 type Item = { label: string; icon: IconName; tab?: string; route?: string; keywords?: string };
@@ -134,7 +136,11 @@ export default function WebShell({ navigationRef, currentRoute, children }: Prop
     if (i.route === "LeaveRequests" && waiting?.total) return { n: waiting.total, tone: "blue" };
     return null;
   };
-  const groups = isFaculty ? FACULTY_NAV : STUDENT_NAV;
+  const live = useLiveFeatures();
+  const groups = useMemo(
+    () => (isFaculty ? FACULTY_NAV : STUDENT_NAV).map((g) => ({ ...g, items: g.items.filter((i) => !routeOff(i.route ?? i.tab, live)) })).filter((g) => g.items.length > 0),
+    [isFaculty, live],
+  );
   const allItems = useMemo(() => groups.flatMap((g) => g.items), [groups]);
 
   const results = useMemo(() => {
@@ -336,7 +342,14 @@ export default function WebShell({ navigationRef, currentRoute, children }: Prop
         </View>
       </View>
 
-      <View style={styles.main}>{children}</View>
+      <View style={styles.main}>
+        {currentRoute === "Home" && (
+          <View style={styles.bannerSlot}>
+            <LiveBanner />
+          </View>
+        )}
+        {children}
+      </View>
 
       <Modal visible={paletteOpen} transparent animationType="fade" onRequestClose={() => setPaletteOpen(false)}>
         <Pressable style={styles.backdrop} onPress={() => setPaletteOpen(false)}>
@@ -391,6 +404,7 @@ export default function WebShell({ navigationRef, currentRoute, children }: Prop
 }
 
 const styles = StyleSheet.create({
+  bannerSlot: { width: "100%", maxWidth: 1180, alignSelf: "center", paddingHorizontal: 24 },
   phoneFrame: { flex: 1, backgroundColor: colors.background, alignItems: "center" },
   phoneColumn: { flex: 1, width: "100%", maxWidth: 640, overflow: "hidden" },
   page: { flex: 1, flexDirection: "row", backgroundColor: colors.background },

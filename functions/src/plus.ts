@@ -8,6 +8,7 @@ const keySecret = defineSecret("RAZORPAY_KEY_SECRET");
 const webhookSecret = defineSecret("RAZORPAY_WEBHOOK_SECRET");
 const planMonthly = defineSecret("PLUS_PLAN_MONTHLY");
 const planYearly = defineSecret("PLUS_PLAN_YEARLY");
+const planFirstYear = defineSecret("PLUS_PLAN_FIRST_YEAR");
 
 const REGION = "asia-south1";
 const TRIAL_DAYS = 7;
@@ -45,21 +46,37 @@ async function razorpay(path: string, body: unknown) {
   return json;
 }
 
-async function plusAllowed(uid: string): Promise<boolean> {
-  const db = getFirestore();
-  const [cfg, mine] = await Promise.all([
-    db.collection("plusConfig").doc("main").get(),
-    db.collection("plusAccess").doc(uid).get(),
-  ]);
-  return cfg.get("enabled") === true || mine.exists;
+function intakeYear(): number {
+  const ist = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+  return ist.getUTCMonth() >= 6 ? ist.getUTCFullYear() : ist.getUTCFullYear() - 1;
 }
 
-function requireStudent(req: {auth?: {uid: string; token: Record<string, any>}}) {
+async function plusAllowed(uid: string): Promise<{allowed: boolean; firstYear: boolean}> {
+  const db = getFirestore();
+  const [cfg, mine, member, guest] = await Promise.all([
+    db.collection("plusConfig").doc("main").get(),
+    db.collection("plusAccess").doc(uid).get(),
+    db.collection("users").doc(uid).get(),
+    db.collection("prepUsers").doc(uid).get(),
+  ]);
+  const intake = intakeYear();
+  const firstYear = member.exists ?
+    (member.get("role") ?? "student") === "student" && Number(member.get("admissionYear")) === intake :
+    guest.exists && Number(guest.get("gradYear")) === intake + 4;
+  return {allowed: cfg.get("enabled") === true || mine.exists, firstYear};
+}
+
+async function requireStudent(req: {auth?: {uid: string; token: Record<string, any>}}) {
   const a = req.auth;
   if (!a) throw new HttpsError("unauthenticated", "Log in first.");
   const email = String(a.token.email ?? "").toLowerCase();
-  if (!email.endsWith(DOMAIN) || a.token.email_verified !== true) {
-    throw new HttpsError("permission-denied", "Verify your institute email first.");
+  if (!email || a.token.email_verified !== true) {
+    throw new HttpsError("permission-denied", "Verify your email first.");
+  }
+  if (!email.endsWith(DOMAIN)) {
+    const db = getFirestore();
+    const [member, guest] = await Promise.all([db.collection("users").doc(a.uid).get(), db.collection("prepUsers").doc(a.uid).get()]);
+    if (!member.exists && !guest.exists) throw new HttpsError("permission-denied", "Finish signing up first.");
   }
   return {uid: a.uid, email};
 }
@@ -70,11 +87,12 @@ export const createPlusSubscription = onCall(
     concurrency: 40,
     maxInstances: 20,
     timeoutSeconds: 30,
-    secrets: [keyId, keySecret, planMonthly, planYearly],
+    secrets: [keyId, keySecret, planMonthly, planYearly, planFirstYear],
   },
   async (req) => {
-    const {uid, email} = requireStudent(req);
-    if (!(await plusAllowed(uid))) throw new HttpsError("permission-denied", "Plus isn't available yet.");
+    const {uid, email} = await requireStudent(req);
+    const access = await plusAllowed(uid);
+    if (!access.allowed) throw new HttpsError("permission-denied", "Plus isn't available yet.");
     const plan = req.data?.plan as PlanKey;
     if (plan !== "monthly" && plan !== "yearly") throw new HttpsError("invalid-argument", "Choose a plan.");
 
@@ -89,11 +107,11 @@ export const createPlusSubscription = onCall(
 
     const trial = !prev?.trialUsed;
     const body: Record<string, unknown> = {
-      plan_id: plan === "monthly" ? planMonthly.value() : planYearly.value(),
+      plan_id: plan === "monthly" ? planMonthly.value() : access.firstYear ? planFirstYear.value() : planYearly.value(),
       total_count: plan === "monthly" ? 120 : 10,
       quantity: 1,
       customer_notify: 1,
-      notes: {uid, email, plan},
+      notes: {uid, email, plan, ...(plan === "yearly" && access.firstYear ? {firstYear: "1"} : {})},
     };
     if (trial) body.start_at = Math.floor((now + TRIAL_DAYS * DAY_MS) / 1000) + 3600;
     const sub = await razorpay("/subscriptions", body);
@@ -102,6 +120,7 @@ export const createPlusSubscription = onCall(
       {
         uid,
         plan,
+        firstYearPrice: plan === "yearly" && access.firstYear,
         razorpaySubscriptionId: sub.id,
         status: "created",
         trialPending: trial,
@@ -110,14 +129,14 @@ export const createPlusSubscription = onCall(
       },
       {merge: true},
     );
-    return {subscriptionId: sub.id, keyId: keyId.value(), trial};
+    return {subscriptionId: sub.id, keyId: keyId.value(), trial, firstYear: plan === "yearly" && access.firstYear};
   },
 );
 
 export const cancelPlusSubscription = onCall(
   {region: REGION, timeoutSeconds: 30, secrets: [keyId, keySecret]},
   async (req) => {
-    const {uid} = requireStudent(req);
+    const {uid} = await requireStudent(req);
     const snap = await subRef(uid).get();
     const d = snap.data() as SubDoc | undefined;
     if (!d?.razorpaySubscriptionId) throw new HttpsError("not-found", "No plan to cancel.");

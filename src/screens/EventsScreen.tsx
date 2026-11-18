@@ -176,6 +176,12 @@ export default function EventsScreen() {
                         {event.venue ? ` · ${event.venue}` : ""}
                       </Text>
                       {!!event.category && <Text style={styles.eventCat}>{event.category}</Text>}
+                      {!!event.formId && tab === "upcoming" && (
+                        <TouchableOpacity style={styles.register} onPress={() => navigation.navigate("FormFill", { formId: event.formId! })}>
+                          <Ionicons name="create-outline" size={14} color={colors.onPrimary} />
+                          <Text style={styles.registerText}>Register</Text>
+                        </TouchableOpacity>
+                      )}
                     </View>
                     <ContentMenu target={{ kind: "event", ...event }} style={{ marginRight: 4 }} />
                     <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
@@ -191,6 +197,8 @@ export default function EventsScreen() {
 }
 
 const styles = StyleSheet.create({
+  register: { flexDirection: "row", alignItems: "center", gap: 5, alignSelf: "flex-start", marginTop: 8, backgroundColor: colors.primary, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
+  registerText: { fontSize: 12, fontWeight: "800", color: colors.onPrimary },
   container: { flex: 1, paddingHorizontal: spacing.md },
   searchRow: {
     flexDirection: "row",
