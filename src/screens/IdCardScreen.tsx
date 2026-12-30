@@ -78,7 +78,7 @@ const styles = themed(() => (StyleSheet.create({
     borderColor: colors.border,
     overflow: "hidden",
   },
-  band: { backgroundColor: colors.primary, paddingVertical: 10, alignItems: "center" },
+  band: { backgroundColor: colors.primaryFill, paddingVertical: 10, alignItems: "center" },
   bandText: { color: colors.onPrimary, fontWeight: "800", letterSpacing: 2, fontSize: 12 },
   top: { flexDirection: "row", alignItems: "center", gap: 14, padding: spacing.md },
   photo: { width: 72, height: 72, borderRadius: 18 },

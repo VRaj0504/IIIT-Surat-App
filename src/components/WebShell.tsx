@@ -477,9 +477,9 @@ const styles = themed(() => (StyleSheet.create({
   navItemActive: { backgroundColor: colors.badge.blue.bg },
   navText: { flex: 1, fontSize: 14, fontWeight: "600", color: colors.textPrimary },
   badge: { minWidth: 22, height: 20, borderRadius: 10, paddingHorizontal: 6, alignItems: "center", justifyContent: "center" },
-  badgeRed: { backgroundColor: colors.danger },
-  badgeOrange: { backgroundColor: colors.accent },
-  badgeBlue: { backgroundColor: colors.primary },
+  badgeRed: { backgroundColor: colors.dangerFill },
+  badgeOrange: { backgroundColor: colors.accentFill },
+  badgeBlue: { backgroundColor: colors.primaryFill },
   badgeText: { fontSize: 11, fontWeight: "800", color: "#FFFFFF" },
   navTextActive: { color: colors.primary, fontWeight: "800" },
   sos: {

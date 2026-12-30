@@ -139,7 +139,7 @@ const styles = themed(() => (StyleSheet.create({
   meta: { fontSize: 13.5, fontWeight: "600", color: colors.textSecondary, flex: 1 },
   agendaBox: { backgroundColor: colors.surfaceAlt, borderRadius: radius.md, padding: 10, marginTop: 2 },
   agenda: { fontSize: 13.5, color: colors.textPrimary, lineHeight: 19 },
-  ack: { marginTop: 6, minHeight: 44, borderRadius: radius.md, backgroundColor: colors.primary, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
+  ack: { marginTop: 6, minHeight: 44, borderRadius: radius.md, backgroundColor: colors.primaryFill, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
   ackCompact: { minHeight: 38, marginTop: 4 },
   ackDone: { backgroundColor: colors.successBg },
   ackText: { color: colors.onPrimary, fontWeight: "800", fontSize: 14 },

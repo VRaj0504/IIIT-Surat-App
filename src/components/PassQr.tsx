@@ -64,7 +64,7 @@ export default function PassQr({ uid, size = 180 }: { uid: string; size?: number
 
 const styles = themed(() => (StyleSheet.create({
   box: { alignItems: "center", justifyContent: "center" },
-  retry: { fontSize: 13, fontWeight: "600", color: colors.danger, textAlign: "center" },
+  retry: { fontSize: 13, fontWeight: "600", color: "#B83F2A", textAlign: "center" },
   // Always on the QR's white background, in light and dark theme.
   timer: { fontSize: 12, fontWeight: "700", color: "#475569", marginTop: 8 },
 })));

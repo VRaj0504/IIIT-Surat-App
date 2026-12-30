@@ -91,7 +91,7 @@ const styles = themed(() => (StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
   content: { padding: 18, paddingBottom: spacing.xl * 2, gap: 14 },
   hero: { backgroundColor: colors.surface, borderRadius: 26, padding: 22, alignItems: "center" },
-  badge: { width: 64, height: 64, borderRadius: 20, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", marginBottom: 12 },
+  badge: { width: 64, height: 64, borderRadius: 20, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center", marginBottom: 12 },
   title: { fontSize: 24, fontWeight: "800", letterSpacing: -0.5, color: colors.textPrimary },
   sub: { fontSize: 14, fontWeight: "500", color: colors.textSecondary, textAlign: "center", lineHeight: 20, marginTop: 8 },
   card: { backgroundColor: colors.surface, borderRadius: 22, padding: 18 },

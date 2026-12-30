@@ -424,7 +424,7 @@ const styles = themed(() => (StyleSheet.create({
     borderColor: colors.border,
     gap: 2,
   },
-  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipSelected: { backgroundColor: colors.primaryFill, borderColor: colors.primary },
   chipText: { ...typography.caption, color: colors.textPrimary, fontWeight: "700" },
   chipRange: { fontSize: 15, fontWeight: "800", color: colors.textPrimary },
   chipMeta: { fontSize: 11, color: colors.textSecondary },
@@ -478,7 +478,7 @@ const styles = themed(() => (StyleSheet.create({
   },
   pdfButtonText: { ...typography.caption, color: colors.primary, fontWeight: "600" },
   nextCard: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryFill,
     borderRadius: radius.lg,
     padding: spacing.lg,
     marginBottom: spacing.md,

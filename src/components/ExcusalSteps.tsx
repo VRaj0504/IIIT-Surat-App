@@ -16,7 +16,7 @@ export default function ExcusalSteps({ x }: { x: EventExcusal }) {
         const tone = signed ? colors.success : failed ? colors.danger : current ? colors.primary : colors.textSecondary;
         return (
           <React.Fragment key={step}>
-            {i > 0 && <View style={[s.line, signed && { backgroundColor: colors.success }]} />}
+            {i > 0 && <View style={[s.line, signed && { backgroundColor: colors.successFill }]} />}
             <View style={[s.pill, { borderColor: tone }, signed && { backgroundColor: colors.successBg }, failed && { backgroundColor: colors.dangerBg }]}>
               <Ionicons
                 name={signed ? "checkmark-circle" : failed ? "close-circle" : current ? "time-outline" : "ellipse-outline"}

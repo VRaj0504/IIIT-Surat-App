@@ -141,7 +141,7 @@ export default function NotificationSettingsScreen() {
                     <Switch
                       value={prefs[row.key]}
                       onValueChange={(value) => handleToggle(row.key, value)}
-                      trackColor={{ false: colors.border, true: colors.primary }}
+                      trackColor={{ false: colors.border, true: colors.primaryFill }}
                       thumbColor="#fff"
                     />
                   )}
@@ -220,7 +220,7 @@ const styles = themed(() => (StyleSheet.create({
     borderRadius: radius.full,
     backgroundColor: colors.badge.blue.bg,
   },
-  chipSelected: { backgroundColor: colors.primary },
+  chipSelected: { backgroundColor: colors.primaryFill },
   chipText: { ...typography.caption, color: colors.textPrimary, fontWeight: "600" },
   chipTextSelected: { color: colors.onPrimary },
 })));

@@ -203,9 +203,9 @@ const styles = themed(() => (StyleSheet.create({
     marginTop: spacing.lg,
   },
   switcherBtn: { paddingHorizontal: spacing.xl, paddingVertical: spacing.sm, borderRadius: radius.full },
-  switcherBtnActive: { backgroundColor: colors.primary },
+  switcherBtnActive: { backgroundColor: colors.primaryFill },
   switcherText: { ...typography.body, color: colors.textSecondary, fontWeight: "600" },
-  switcherTextActive: { color: colors.surface },
+  switcherTextActive: { color: colors.onPrimary },
 
   idCard: {
     width: "90%",
@@ -215,9 +215,9 @@ const styles = themed(() => (StyleSheet.create({
     overflow: "hidden",
     ...clayShadowSoft,
   },
-  idCardBanner: { backgroundColor: colors.primary, paddingVertical: spacing.md, paddingHorizontal: spacing.lg },
-  idCardBannerText: { color: colors.surface, fontWeight: "800", fontSize: 16, letterSpacing: 0.5 },
-  idCardBannerSubtext: { color: colors.surface, opacity: 0.85, fontSize: 11, marginTop: 2 },
+  idCardBanner: { backgroundColor: colors.primaryFill, paddingVertical: spacing.md, paddingHorizontal: spacing.lg },
+  idCardBannerText: { color: colors.onPrimary, fontWeight: "800", fontSize: 16, letterSpacing: 0.5 },
+  idCardBannerSubtext: { color: colors.onPrimary, opacity: 0.85, fontSize: 11, marginTop: 2 },
   idCardBody: { flexDirection: "row", padding: spacing.lg, gap: spacing.md },
   idPhoto: { width: 90, height: 110, borderRadius: radius.sm },
   idPhotoPlaceholder: { backgroundColor: colors.primary + "20", justifyContent: "center", alignItems: "center" },
@@ -268,7 +268,7 @@ const styles = themed(() => (StyleSheet.create({
   mealPillStatus: { fontSize: 11, fontWeight: "700" },
 
   emptyContainer: { gap: spacing.md, marginTop: spacing.lg, paddingHorizontal: spacing.md },
-  emptyPass: { borderRadius: 24, padding: spacing.lg, backgroundColor: colors.primary, opacity: 0.55, alignItems: "center", gap: spacing.md },
+  emptyPass: { borderRadius: 24, padding: spacing.lg, backgroundColor: colors.primaryFill, opacity: 0.85, alignItems: "center", gap: spacing.md },
   emptyPassTop: { alignSelf: "stretch", flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   emptyPassLabel: { fontSize: 11.5, fontWeight: "800", letterSpacing: 1.4, color: colors.heroMuted },
   emptyQr: { width: 120, height: 120, borderRadius: 18, borderWidth: 2, borderStyle: "dashed", borderColor: colors.heroMuted, alignItems: "center", justifyContent: "center" },

@@ -340,7 +340,7 @@ export default function EditProfileScreen() {
                       />
                       <TouchableOpacity style={styles.lookupSearchButton} onPress={runLookup} disabled={lookupLoading}>
                         {lookupLoading ? (
-                          <ActivityIndicator color={colors.surface} />
+                          <ActivityIndicator color={colors.onPrimary} />
                         ) : (
                           <Text style={styles.lookupSearchButtonText}>Search</Text>
                         )}
@@ -471,7 +471,7 @@ const styles = themed(() => (StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryFill,
     borderWidth: 3,
     borderColor: colors.surface,
     alignItems: "center",
@@ -540,7 +540,7 @@ const styles = themed(() => (StyleSheet.create({
     paddingBottom: 24,
     backgroundColor: colors.background,
   },
-  saveBtn: { backgroundColor: colors.primary, borderRadius: 18, paddingVertical: 16, alignItems: "center" },
+  saveBtn: { backgroundColor: colors.primaryFill, borderRadius: 18, paddingVertical: 16, alignItems: "center" },
   saveBtnText: { color: colors.onPrimary, fontWeight: "800", fontSize: 16 },
 
   lookupButton: {
@@ -555,13 +555,13 @@ const styles = themed(() => (StyleSheet.create({
   lookupHint: { ...typography.caption, color: colors.textSecondary, marginBottom: spacing.sm },
   lookupSearchRow: { flexDirection: "row", gap: spacing.sm, alignItems: "center" },
   lookupSearchButton: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryFill,
     borderRadius: 14,
     paddingHorizontal: spacing.md,
     paddingVertical: 12,
     justifyContent: "center",
   },
-  lookupSearchButtonText: { color: colors.surface, fontWeight: "700" },
+  lookupSearchButtonText: { color: colors.onPrimary, fontWeight: "700" },
   lookupOption: {
     backgroundColor: colors.surface,
     paddingHorizontal: spacing.md,

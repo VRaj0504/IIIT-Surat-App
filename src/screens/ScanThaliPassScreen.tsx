@@ -150,7 +150,7 @@ const styles = themed(() => (StyleSheet.create({
   permissionText: { ...typography.body, color: colors.textPrimary, textAlign: "center" },
   modes: { flexDirection: "row", backgroundColor: colors.surface, borderRadius: radius.full, padding: 4, marginTop: spacing.md },
   mode: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radius.full },
-  modeOn: { backgroundColor: colors.primary },
+  modeOn: { backgroundColor: colors.primaryFill },
   modeText: { ...typography.body, color: colors.textSecondary, fontWeight: "600" },
   modeTextOn: { color: colors.onPrimary },
   photo: { width: 140, height: 170, borderRadius: radius.md },
@@ -169,12 +169,12 @@ const styles = themed(() => (StyleSheet.create({
   resultName: { ...typography.h3, color: colors.textPrimary },
   resultMeal: { ...typography.body, color: colors.textSecondary },
   primaryBtn: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryFill,
     borderRadius: radius.full,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
     marginTop: spacing.xl,
     ...clayShadowSoft,
   },
-  primaryBtnText: { color: colors.surface, fontWeight: "700", fontSize: 16 },
+  primaryBtnText: { color: colors.onPrimary, fontWeight: "700", fontSize: 16 },
 })));

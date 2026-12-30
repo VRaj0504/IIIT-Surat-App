@@ -222,7 +222,7 @@ const writable = calendars.find(
                 disabled={adding}
               >
                 {adding ? (
-                  <ActivityIndicator color={colors.surface} />
+                  <ActivityIndicator color={colors.onPrimary} />
                 ) : (
                   <Text style={styles.addButtonText}>Add to Calendar</Text>
                 )}
@@ -280,7 +280,7 @@ const styles = themed(() => (StyleSheet.create({
     color: colors.textPrimary,
   },
   addButton: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryFill,
     borderRadius: radius.full,
     paddingVertical: spacing.md,
     alignItems: "center",
@@ -288,7 +288,7 @@ const styles = themed(() => (StyleSheet.create({
     ...clayShadowSoft,
   },
   addButtonDisabled: { opacity: 0.6 },
-  addButtonText: { color: colors.surface, fontWeight: "700", fontSize: 16 },
+  addButtonText: { color: colors.onPrimary, fontWeight: "700", fontSize: 16 },
   rescanText: { color: colors.primary, fontWeight: "600" },
   rawTextBox: {
     backgroundColor: colors.surface,

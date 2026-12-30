@@ -610,7 +610,7 @@ function MobileHome() {
               disabled={cabinBusy}
               activeOpacity={0.8}
             >
-              <View style={[styles.cabinDot, { backgroundColor: inCabinNow ? colors.success : colors.textSecondary }]} />
+              <View style={[styles.cabinDot, { backgroundColor: inCabinNow ? colors.successFill : colors.textSecondary }]} />
               <Text style={[styles.cabinText, inCabinNow && { color: colors.tile.mint.fg }]}>
                 {inCabinNow
                   ? `In cabin since ${cabinSince(profile?.inCabinAt) ?? 'now'}. Students see this in the directory`
@@ -845,7 +845,7 @@ const styles = themed(() => (StyleSheet.create({
     height: 18,
     borderRadius: 9,
     paddingHorizontal: 4,
-    backgroundColor: colors.danger,
+    backgroundColor: colors.dangerFill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -890,7 +890,7 @@ const styles = themed(() => (StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 14,
   },
-  noticeDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent },
+  noticeDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accentFill },
   noticeText: { flex: 1, fontSize: 14, fontWeight: '700', color: colors.textPrimary },
 
   cabinToggle: {

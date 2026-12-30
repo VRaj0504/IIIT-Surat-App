@@ -361,7 +361,7 @@ export default function TimetableScreen() {
                   }
                   return (
                     <View key={`c-${row.slot.id}-${i}`} style={styles.row}>
-                      <Text style={[styles.timeCol, row.state === "past" && { opacity: 0.72 }]}>
+                      <Text style={[styles.timeCol, row.state === "past" && { opacity: 0.8 }]}>
                         {row.showTime ? fmt(toMinutes(row.slot.startTime)) : ""}
                       </Text>
                       <ClassCard
@@ -497,8 +497,8 @@ function ClassCard({
       activeOpacity={0.8}
       style={[
         styles.card,
-        { backgroundColor: live ? colors.primary : tone.bg },
-        state === "past" && { opacity: 0.72 },
+        { backgroundColor: live ? colors.primaryFill : tone.bg },
+        state === "past" && { opacity: 0.8 },
       ]}
     >
       <View style={styles.cardTop}>
@@ -514,11 +514,11 @@ function ClassCard({
             style={[
               styles.tag,
               {
-                backgroundColor: live ? colors.onPrimary : cancelled ? colors.danger : moved ? colors.warning : colors.surface,
+                backgroundColor: live ? colors.onPrimary : cancelled ? colors.dangerFill : moved ? colors.warning : colors.surface,
               },
             ]}
           >
-            <Text style={[styles.tagText, { color: live ? colors.primary : cancelled || moved ? "#FFFFFF" : tone.fg }]}>{tag}</Text>
+            <Text style={[styles.tagText, { color: live ? colors.primaryFill : cancelled ? "#FFFFFF" : moved ? colors.surface : tone.fg }]}>{tag}</Text>
           </View>
         )}
       </View>
@@ -566,11 +566,11 @@ const styles = themed(() => (StyleSheet.create({
     justifyContent: "center",
     gap: 2,
   },
-  dayPillActive: { backgroundColor: colors.primary },
+  dayPillActive: { backgroundColor: colors.primaryFill },
   dayName: { fontSize: 11, fontWeight: "800", color: colors.textSecondary, letterSpacing: 0.4 },
   dayNum: { fontSize: 17, fontWeight: "800", color: colors.textPrimary },
   dayTextActive: { color: colors.onPrimary },
-  todayDot: { position: "absolute", bottom: 6, width: 5, height: 5, borderRadius: 3, backgroundColor: colors.accent },
+  todayDot: { position: "absolute", bottom: 6, width: 5, height: 5, borderRadius: 3, backgroundColor: colors.accentFill },
 
   list: { paddingBottom: 110, gap: 8 },
   row: { flexDirection: "row", alignItems: "stretch", gap: 10 },

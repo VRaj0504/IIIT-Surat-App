@@ -328,7 +328,7 @@ export default function DesktopHome() {
                 accessibilityRole="switch"
                 accessibilityState={{ checked: inCabinNow }}
               >
-                <View style={[s.cabinDot, inCabinNow && { backgroundColor: colors.success }]} />
+                <View style={[s.cabinDot, inCabinNow && { backgroundColor: colors.successFill }]} />
                 <Text style={[s.chipText, inCabinNow && { color: colors.successFg }]}>
                   {inCabinNow ? `In cabin since ${cabinSince(profile?.inCabinAt) ?? "now"} · tap to leave` : "Mark me in cabin"}
                 </Text>
@@ -500,7 +500,7 @@ export default function DesktopHome() {
                 const isNow = !!current && heroGroup.includes(x);
                 const isNext = !current && heroGroup.includes(x);
                 return (
-                  <View key={`${x.id}-${i}`} style={[s.classRow, isNow && s.classRowNow, done && { opacity: 0.5 }]}>
+                  <View key={`${x.id}-${i}`} style={[s.classRow, isNow && s.classRowNow, done && { opacity: 0.8 }]}>
                     <Text style={s.classTime}>{to12h(x.startTime)}</Text>
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={s.className} numberOfLines={1}>
@@ -653,7 +653,7 @@ export default function DesktopHome() {
                   <Text style={s.muted}>{medicalLine}</Text>
                   <View style={s.steps}>
                     {chain.map((c, i) => (
-                      <View key={c} style={[s.step, i < stepIdx && { backgroundColor: colors.success }, i === stepIdx && { backgroundColor: colors.primary }]} />
+                      <View key={c} style={[s.step, i < stepIdx && { backgroundColor: colors.successFill }, i === stepIdx && { backgroundColor: colors.primaryFill }]} />
                     ))}
                   </View>
                   <Text style={s.upMeta}>{chain.join("  →  ")}</Text>
@@ -730,8 +730,8 @@ const s = themed(() => (StyleSheet.create({
   },
   chipWarn: { backgroundColor: colors.dangerBg, borderColor: colors.dangerBorder },
   chipText: { fontSize: 13, fontWeight: "700", color: colors.textPrimary },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent },
-  sosBanner: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.danger, borderRadius: 16, padding: 16 },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accentFill },
+  sosBanner: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.dangerFill, borderRadius: 16, padding: 16 },
   sosText: { flex: 1, color: "#FFFFFF", fontWeight: "800", fontSize: 15 },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 16, alignItems: "stretch" },
   col1: { flexGrow: 1, flexBasis: 300, minWidth: 280 },
@@ -770,7 +770,7 @@ const s = themed(() => (StyleSheet.create({
   className: { fontSize: 14, fontWeight: "800", color: colors.textPrimary },
   classMeta: { fontSize: 12, color: colors.textSecondary },
   tagDone: { fontSize: 11, fontWeight: "800", color: colors.textSecondary },
-  tagNow: { fontSize: 11, fontWeight: "800", color: colors.onPrimary, backgroundColor: colors.primary, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  tagNow: { fontSize: 11, fontWeight: "800", color: colors.onPrimary, backgroundColor: colors.primaryFill, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   tagNext: { fontSize: 11, fontWeight: "800", color: colors.primary },
   upRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   upIcon: { width: 38, height: 38, borderRadius: 12, alignItems: "center", justifyContent: "center" },

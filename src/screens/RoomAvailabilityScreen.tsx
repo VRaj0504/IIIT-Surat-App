@@ -266,7 +266,7 @@ export default function RoomAvailabilityScreen() {
 }
 
 const styles = themed(() => (StyleSheet.create({
-  untilText: { fontSize: 10.5, fontWeight: "700", color: colors.success, opacity: 0.85 },
+  untilText: { fontSize: 10.5, fontWeight: "700", color: colors.successFg },
   tapHint: { fontSize: 12, color: colors.textSecondary, textAlign: "center", marginTop: spacing.sm },
   rs_sheetBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },
   rs_sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: spacing.lg, paddingBottom: spacing.xl },
@@ -353,9 +353,9 @@ const styles = themed(() => (StyleSheet.create({
     borderRadius: radius.full,
     overflow: "hidden",
   },
-  pillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  pillActive: { backgroundColor: colors.primaryFill, borderColor: colors.primary },
   pillText: { fontSize: 13, lineHeight: 18, fontWeight: "700", color: colors.textPrimary },
-  pillTextActive: { color: colors.surface },
+  pillTextActive: { color: colors.onPrimary },
   scrollContent: { paddingBottom: spacing.xl, paddingTop: spacing.sm },
   sectionTitle: { ...typography.h3, color: colors.textPrimary, marginTop: spacing.md, marginBottom: spacing.sm },
   roomGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },

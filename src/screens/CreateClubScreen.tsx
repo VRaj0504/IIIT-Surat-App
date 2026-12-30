@@ -268,7 +268,7 @@ const styles = themed(() => (StyleSheet.create({
     backgroundColor: colors.surface,
   },
   chipSelected: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryFill,
     borderColor: colors.primary,
   },
   chipText: {
@@ -278,7 +278,7 @@ const styles = themed(() => (StyleSheet.create({
   },
   chipTextSelected: { color: colors.onPrimary },
   primaryBtn: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryFill,
     borderRadius: radius.md,
     paddingVertical: spacing.md,
     alignItems: "center",

@@ -226,7 +226,7 @@ const styles = themed(() => (StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
   content: { padding: 18, paddingBottom: spacing.xl * 2, gap: 12, maxWidth: 720, width: "100%", alignSelf: "center" },
   center: { alignItems: "center", justifyContent: "center", padding: 24 },
-  hero: { backgroundColor: colors.primary, borderRadius: 24, padding: 20 },
+  hero: { backgroundColor: colors.primaryFill, borderRadius: 24, padding: 20 },
   kicker: { fontSize: 12, fontWeight: "800", color: colors.onPrimary, opacity: 0.8, letterSpacing: 0.4, textTransform: "uppercase" },
   heroTitle: { fontSize: 20, fontWeight: "800", color: colors.onPrimary, marginTop: 6, lineHeight: 26 },
   heroSub: { fontSize: 13, fontWeight: "500", color: colors.onPrimary, opacity: 0.85, marginTop: 6, lineHeight: 19 },

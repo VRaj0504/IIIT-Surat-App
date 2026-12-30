@@ -140,11 +140,11 @@ export default function DesktopWeek({
                       key={`${x.id}-${i}`}
                       style={[
                         s.card,
-                        { top: y(a) + 2, height: y(b) - y(a) - 4, backgroundColor: cancelled ? colors.surfaceAlt : live ? colors.primary : tone.bg },
+                        { top: y(a) + 2, height: y(b) - y(a) - 4, backgroundColor: cancelled ? colors.surfaceAlt : live ? colors.primaryFill : tone.bg },
                         cancelled && { borderWidth: 1.5, borderColor: colors.danger, borderStyle: "dashed" },
                         moved && { borderWidth: 1.5, borderColor: colors.warning },
                         of > 1 && { left: `${lane * w}%`, width: `${w}%`, right: undefined, borderWidth: 1.5, borderColor: colors.surface, paddingHorizontal: 7 },
-                        past && { opacity: 0.45 },
+                        past && { opacity: 0.88 },
                       ]}
                       accessibilityLabel={`${x.subjectName} ${clock(a)} to ${clock(b)} in ${room}${cancelled ? ", cancelled" : moved ? ", room changed" : ""}`}
                     >
@@ -189,7 +189,7 @@ const s = themed(() => (StyleSheet.create({
   headRow: { flexDirection: "row", gap: 8, marginBottom: 12 },
   gutter: { width: 56 },
   headCell: { flex: 1, alignItems: "center", paddingVertical: 10, borderRadius: 14, backgroundColor: colors.surfaceAlt },
-  headToday: { backgroundColor: colors.primary },
+  headToday: { backgroundColor: colors.primaryFill },
   headDay: { fontSize: 12, fontWeight: "800", letterSpacing: 0.8, color: colors.textSecondary },
   headDate: { fontSize: 22, fontWeight: "800", color: colors.textPrimary },
   headCount: { fontSize: 11, fontWeight: "700", color: colors.textSecondary },
@@ -203,8 +203,8 @@ const s = themed(() => (StyleSheet.create({
   flag: { fontSize: 9.5, fontWeight: "900", letterSpacing: 0.6 },
   meta: { fontSize: 11, fontWeight: "700" },
   meta2: { fontSize: 11, fontWeight: "600" },
-  now: { position: "absolute", left: -4, right: 0, height: 2, backgroundColor: colors.danger },
-  nowDot: { position: "absolute", left: -2, top: -4, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.danger },
+  now: { position: "absolute", left: -4, right: 0, height: 2, backgroundColor: colors.dangerFill },
+  nowDot: { position: "absolute", left: -2, top: -4, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.dangerFill },
   empty: { margin: 32, padding: 40, alignItems: "center", gap: 6, backgroundColor: colors.surface, borderRadius: 22, borderWidth: 1.5, borderColor: colors.border },
   emptyTitle: { fontSize: 18, fontWeight: "800", color: colors.textPrimary },
   muted: { fontSize: 14, color: colors.textSecondary },

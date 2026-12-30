@@ -167,7 +167,7 @@ const styles = themed(() => (StyleSheet.create({
   driveTitle: { fontSize: 14.5, fontWeight: "700", color: colors.textPrimary },
   driveSub: { fontSize: 12.5, color: colors.textSecondary, marginTop: 2 },
   branchCard: { backgroundColor: colors.surface, borderRadius: 20, padding: spacing.md, marginBottom: spacing.sm, borderWidth: 1, borderColor: colors.border },
-  branchCardTotal: { backgroundColor: colors.primary, borderColor: colors.primary },
+  branchCardTotal: { backgroundColor: colors.primaryFill, borderColor: colors.primary },
   branchHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   branchName: { fontSize: 17, fontWeight: "800", color: colors.textPrimary },
   pctPill: { backgroundColor: colors.successBg, borderRadius: radius.full, paddingHorizontal: 10, paddingVertical: 4 },

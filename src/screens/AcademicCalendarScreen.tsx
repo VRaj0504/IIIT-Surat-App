@@ -123,11 +123,11 @@ export default function AcademicCalendarScreen() {
         <Text style={styles.calTitle}>{calendar.title}</Text>
 
         <View style={styles.legend}>
-          <View style={[styles.dot, { backgroundColor: colors.danger }]} />
+          <View style={[styles.dot, { backgroundColor: colors.dangerFill }]} />
           <Text style={styles.legendText}>Exams</Text>
-          <View style={[styles.dot, { backgroundColor: colors.success }]} />
+          <View style={[styles.dot, { backgroundColor: colors.successFill }]} />
           <Text style={styles.legendText}>Breaks</Text>
-          <View style={[styles.dot, { backgroundColor: colors.primary }]} />
+          <View style={[styles.dot, { backgroundColor: colors.primaryFill }]} />
           <Text style={styles.legendText}>Now / next</Text>
         </View>
 
@@ -190,7 +190,7 @@ const styles = themed(() => (StyleSheet.create({
     alignItems: "center",
   },
   calTitle: { fontSize: 13, fontWeight: "700", color: colors.textSecondary, marginTop: spacing.md, marginBottom: spacing.sm },
-  tabActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  tabActive: { backgroundColor: colors.primaryFill, borderColor: colors.primary },
   tabText: {
     fontSize: 14,
     color: colors.textPrimary,
@@ -205,7 +205,7 @@ const styles = themed(() => (StyleSheet.create({
   cardExam: { borderLeftWidth: 4, borderLeftColor: colors.danger },
   cardBreak: { borderLeftWidth: 4, borderLeftColor: colors.success },
   cardFocus: { borderWidth: 1.5, borderColor: colors.primary },
-  cardPast: { opacity: 0.55 },
+  cardPast: { opacity: 0.8 },
   pastText: { textDecorationLine: "none" },
   noteRow: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 4 },
   noteText: { fontSize: 11, fontWeight: "800", color: colors.primary, textTransform: "uppercase", letterSpacing: 0.4 },

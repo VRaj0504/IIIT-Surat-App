@@ -199,7 +199,7 @@ export function History({ leaveId }: { leaveId: string }) {
     <View style={{ gap: 8 }}>
       {events.map((e) => (
         <View key={e.id} style={s.ev}>
-          <View style={[s.evDot, { backgroundColor: e.decision === "not_approved" ? colors.danger : e.decision === "approved" ? colors.success : colors.primary }]} />
+          <View style={[s.evDot, { backgroundColor: e.decision === "not_approved" ? colors.dangerFill : e.decision === "approved" ? colors.successFill : colors.primaryFill }]} />
           <View style={{ flex: 1 }}>
             <Text style={s.evTitle}>
               {e.action} <Text style={s.evBy}>· {e.byName}{e.role ? ` (${e.role})` : ""}</Text>

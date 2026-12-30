@@ -133,7 +133,7 @@ const styles = themed(() => (StyleSheet.create({
     alignItems: "center",
   },
   dayTabActive: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryFill,
     borderColor: colors.primary,
   },
   dayTabText: {
@@ -149,7 +149,7 @@ const styles = themed(() => (StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: colors.accent,
+    backgroundColor: colors.accentFill,
   },
   mealsList: { paddingBottom: spacing.xl },
   mealCard: {
@@ -167,7 +167,7 @@ const styles = themed(() => (StyleSheet.create({
     marginBottom: spacing.sm,
   },
   mealTitle: { ...typography.h3, color: colors.textPrimary },
-  heroCard: { backgroundColor: colors.primary, borderRadius: 24, padding: spacing.lg, marginBottom: spacing.md },
+  heroCard: { backgroundColor: colors.primaryFill, borderRadius: 24, padding: spacing.lg, marginBottom: spacing.md },
   heroTop: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   heroIcon: { width: 40, height: 40, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.16)", alignItems: "center", justifyContent: "center" },
   heroLabel: { fontSize: 18, fontWeight: "800", color: colors.onPrimary },

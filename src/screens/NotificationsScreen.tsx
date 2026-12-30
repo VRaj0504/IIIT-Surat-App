@@ -122,7 +122,7 @@ export default function NotificationsScreen() {
                 onLongPress={() => uid && deleteInboxItem(uid, item.id).catch(() => {})}
                 style={({ pressed }) => [styles.card, !item.read && styles.cardUnread, pressed && { opacity: 0.8 }]}
               >
-                <View style={[styles.iconWrap, !item.read && { backgroundColor: colors.primary }]}>
+                <View style={[styles.iconWrap, !item.read && { backgroundColor: colors.primaryFill }]}>
                   <Ionicons name={iconFor(item)} size={18} color={item.read ? colors.textSecondary : colors.surface} />
                 </View>
                 <View style={{ flex: 1 }}>

@@ -459,7 +459,7 @@ const styles = themed(() => (StyleSheet.create({
   chipText: { fontSize: 13.5, fontWeight: "700", color: colors.textSecondary },
   chipTextOn: { color: colors.background },
   cabinChip: { borderColor: colors.successBorder, backgroundColor: colors.successBg },
-  cabinChipOn: { backgroundColor: colors.success, borderColor: colors.success },
+  cabinChipOn: { backgroundColor: colors.successFill, borderColor: colors.success },
   count: { fontSize: 13, fontWeight: "600", color: colors.textSecondary, paddingHorizontal: 2 },
   card: {
     backgroundColor: colors.surface,
@@ -483,7 +483,7 @@ const styles = themed(() => (StyleSheet.create({
   tag: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
   tagText: { fontSize: 11.5, fontWeight: "800" },
   cabinPill: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: colors.successBg, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
-  cabinDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success },
+  cabinDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.successFill },
   cabinText: { fontSize: 11.5, fontWeight: "800", color: colors.successFg },
   metaRow: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 3 },
   metaText: { fontSize: 12.5, fontWeight: "600", color: colors.textSecondary, flexShrink: 1 },

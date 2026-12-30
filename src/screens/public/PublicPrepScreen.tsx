@@ -92,7 +92,7 @@ function Onboarding({ onDone }: { onDone: () => void }) {
               borderRadius: 999,
               borderWidth: 1,
               borderColor: year === y ? colors.primary : colors.border,
-              backgroundColor: year === y ? colors.primary : colors.surface,
+              backgroundColor: year === y ? colors.primaryFill : colors.surface,
             }}
           >
             <Text style={{ fontWeight: "600", color: year === y ? colors.onPrimary : colors.textPrimary }}>{y}</Text>
@@ -103,7 +103,7 @@ function Onboarding({ onDone }: { onDone: () => void }) {
       <TouchableOpacity
         disabled={!ready || saving}
         onPress={save}
-        style={{ backgroundColor: colors.primary, opacity: ready && !saving ? 1 : 0.5, paddingVertical: 14, borderRadius: 12, alignItems: "center", marginTop: 6 }}
+        style={{ backgroundColor: colors.primaryFill, opacity: ready && !saving ? 1 : 0.5, paddingVertical: 14, borderRadius: 12, alignItems: "center", marginTop: 6 }}
       >
         {saving ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={{ color: colors.onPrimary, fontWeight: "700", fontSize: 16 }}>Continue</Text>}
       </TouchableOpacity>
@@ -330,7 +330,7 @@ export default function PublicPrepScreen() {
       {state === "error" && (
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 14 }}>
           <Text style={{ textAlign: "center", color: colors.textPrimary }}>Couldn't load. Check your internet connection and try again.</Text>
-          <TouchableOpacity onPress={check} style={{ backgroundColor: colors.primary, paddingVertical: 12, paddingHorizontal: 28, borderRadius: 12 }}>
+          <TouchableOpacity onPress={check} style={{ backgroundColor: colors.primaryFill, paddingVertical: 12, paddingHorizontal: 28, borderRadius: 12 }}>
             <Text style={{ color: colors.onPrimary, fontWeight: "600" }}>Try again</Text>
           </TouchableOpacity>
         </View>

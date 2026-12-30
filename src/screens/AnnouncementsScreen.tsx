@@ -235,7 +235,7 @@ export default function AnnouncementsScreen() {
       />
 
       <TouchableOpacity style={[styles.postButton, posting && styles.postButtonDisabled]} onPress={handlePost} disabled={posting}>
-        {posting ? <ActivityIndicator color={colors.surface} /> : <Text style={styles.postButtonText}>Send Announcement</Text>}
+        {posting ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.postButtonText}>Send Announcement</Text>}
       </TouchableOpacity>
 
     </View>
@@ -329,17 +329,17 @@ const styles = themed(() => (StyleSheet.create({
   textArea: { minHeight: 90, textAlignVertical: "top" },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   chip: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.full, backgroundColor: colors.background },
-  chipActive: { backgroundColor: colors.primary },
+  chipActive: { backgroundColor: colors.primaryFill },
   chipText: { ...typography.body, color: colors.textSecondary, fontWeight: "600" },
-  chipTextActive: { color: colors.surface },
+  chipTextActive: { color: colors.onPrimary },
   postButton: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryFill,
     borderRadius: radius.full,
     paddingVertical: spacing.md,
     alignItems: "center",
     marginTop: spacing.lg,
   },
   postButtonDisabled: { opacity: 0.6 },
-  postButtonText: { color: colors.surface, fontWeight: "700", fontSize: 16 },
+  postButtonText: { color: colors.onPrimary, fontWeight: "700", fontSize: 16 },
   historyHeading: { ...typography.h3, color: colors.textPrimary, marginTop: spacing.md, marginBottom: spacing.xs },
 })));

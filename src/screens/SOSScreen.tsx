@@ -348,7 +348,7 @@ export default function SOSScreen() {
           {[...responders, ...NATIONAL].map((r, i) => (
             <TouchableOpacity key={`${r.name}-${r.phone}`} style={[styles.row, i > 0 && styles.rowDivider]} onPress={() => call(r.phone)}>
               <View style={[styles.rowIcon, { backgroundColor: RED_BG }]}>
-                <Ionicons name="call" size={16} color={RED} />
+                <Ionicons name="call" size={16} color={RED_DARK} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.rowTitle}>{r.name}</Text>
@@ -394,7 +394,7 @@ export default function SOSScreen() {
                 keyboardType="phone-pad"
               />
               <View style={{ flexDirection: "row", gap: 8 }}>
-                <TouchableOpacity style={[styles.smallBtn, { backgroundColor: colors.primary }]} onPress={addContact}>
+                <TouchableOpacity style={[styles.smallBtn, { backgroundColor: colors.primaryFill }]} onPress={addContact}>
                   <Text style={[styles.smallBtnText, { color: "#FFFFFF" }]}>Save</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.smallBtn} onPress={() => setAdding(false)}>
@@ -454,7 +454,7 @@ const styles = themed(() => (StyleSheet.create({
   },
   sosFill: { position: "absolute", width: 190, height: 190, borderRadius: 95, backgroundColor: RED_DARK },
   sosText: { color: "#FFFFFF", fontSize: 46, fontWeight: "900", letterSpacing: 2 },
-  sosHint: { color: "#FECACA", fontSize: 13, fontWeight: "800", marginTop: 2, letterSpacing: 1 },
+  sosHint: { color: "#FFFFFF", fontSize: 13, fontWeight: "800", marginTop: 2, letterSpacing: 1 },
   note: {
     backgroundColor: colors.surface,
     borderRadius: 16,
@@ -468,7 +468,7 @@ const styles = themed(() => (StyleSheet.create({
   activeCard: { backgroundColor: RED, borderRadius: 26, padding: 18, gap: 8 },
   activeTop: { flexDirection: "row", alignItems: "center", gap: 8 },
   liveDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: "#FFFFFF" },
-  activeKicker: { color: "#FECACA", fontSize: 13, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.6 },
+  activeKicker: { color: "#FFFFFF", fontSize: 13, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.6 },
   activeTitle: { color: "#FFFFFF", fontSize: 22, fontWeight: "800", letterSpacing: -0.4, lineHeight: 27 },
   activeSub: { color: "#FEE2E2", fontSize: 14, fontWeight: "600", lineHeight: 20 },
   activeBtns: { flexDirection: "row", gap: 8, marginTop: 8, flexWrap: "wrap" },
@@ -500,7 +500,7 @@ const styles = themed(() => (StyleSheet.create({
   rowIcon: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   rowTitle: { fontSize: 15, fontWeight: "800", color: colors.textPrimary },
   rowSub: { fontSize: 12, fontWeight: "600", color: colors.textSecondary, marginTop: 1 },
-  rowPhone: { fontSize: 14, fontWeight: "800", color: RED },
+  rowPhone: { fontSize: 14, fontWeight: "800", color: RED_DARK },
   empty: { fontSize: 13, fontWeight: "600", color: colors.textSecondary, padding: 12, lineHeight: 19 },
   addForm: { padding: 12, gap: 8 },
   input: {

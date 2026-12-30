@@ -385,7 +385,7 @@ export default function PostNoticeScreen() {
                 <Switch
                   value={pinned}
                   onValueChange={setPinned}
-                  trackColor={{ false: colors.border, true: colors.primary }}
+                  trackColor={{ false: colors.border, true: colors.primaryFill }}
                   thumbColor="#fff"
                 />
               </View>
@@ -492,7 +492,7 @@ const styles = themed(() => (StyleSheet.create({
     backgroundColor: colors.surface,
   },
   categoryChipActive: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryFill,
     borderColor: colors.primary,
   },
   categoryChipText: {
@@ -502,7 +502,7 @@ const styles = themed(() => (StyleSheet.create({
   },
   categoryChipTextActive: { color: colors.onPrimary },
   primaryBtn: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryFill,
     borderRadius: radius.full,
     minHeight: 54,
     justifyContent: "center",

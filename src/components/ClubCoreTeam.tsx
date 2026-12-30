@@ -319,7 +319,7 @@ const styles = themed(() => (StyleSheet.create({
   addRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: spacing.md },
   saveButton: {
     marginTop: spacing.md,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryFill,
     borderRadius: radius.full,
     paddingVertical: spacing.md,
     alignItems: "center",

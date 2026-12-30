@@ -180,7 +180,7 @@ export default function CounsellingScreen() {
           )}
 
           <TouchableOpacity style={styles.submitButton} onPress={handleSubmit} disabled={submitting}>
-            {submitting ? <ActivityIndicator color={colors.surface} /> : <Text style={styles.submitButtonText}>Send privately</Text>}
+            {submitting ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.submitButtonText}>Send privately</Text>}
           </TouchableOpacity>
 
           {myRequests.length > 0 && (
@@ -234,7 +234,7 @@ const styles = themed(() => (StyleSheet.create({
   helplineName: { ...typography.body, fontWeight: "700", color: colors.textPrimary },
   helplineDesc: { fontSize: 12, color: colors.textSecondary, marginTop: 2, lineHeight: 17 },
   helplinePhone: { ...typography.caption, fontWeight: "700", color: colors.danger },
-  callBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: colors.danger, borderRadius: 999, paddingVertical: 10, marginTop: 10 },
+  callBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: colors.dangerFill, borderRadius: 999, paddingVertical: 10, marginTop: 10 },
   callBtnText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800" },
   linkRow: {
     flexDirection: "row",
@@ -267,9 +267,9 @@ const styles = themed(() => (StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipActive: { backgroundColor: colors.primaryFill, borderColor: colors.primary },
   chipText: { fontSize: 13, color: colors.textSecondary, fontWeight: "600" },
-  chipTextActive: { color: colors.surface },
+  chipTextActive: { color: colors.onPrimary },
   textArea: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,
@@ -285,13 +285,13 @@ const styles = themed(() => (StyleSheet.create({
   urgentText: { ...typography.body, color: colors.textPrimary, flex: 1 },
   urgentHint: { ...typography.caption, color: colors.textSecondary, marginTop: spacing.xs, fontStyle: "italic" },
   submitButton: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryFill,
     borderRadius: radius.md,
     paddingVertical: spacing.md,
     alignItems: "center",
     marginTop: spacing.lg,
   },
-  submitButtonText: { ...typography.body, color: colors.surface, fontWeight: "700" },
+  submitButtonText: { ...typography.body, color: colors.onPrimary, fontWeight: "700" },
   historyCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,

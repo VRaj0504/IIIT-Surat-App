@@ -173,7 +173,7 @@ export function Timeline({ steps }: { steps: TimelineStep[] }) {
                 {s.state === "rejected" && <Ionicons name="close" size={11} color={colors.onPrimary} />}
                 {s.state === "current" && <View style={ui.tlPulse} />}
               </View>
-              {!last && <View style={[ui.tlLine, { backgroundColor: s.state === "done" ? colors.success : colors.border }]} />}
+              {!last && <View style={[ui.tlLine, { backgroundColor: s.state === "done" ? colors.successFill : colors.border }]} />}
             </View>
             <View style={[ui.tlBody, last && { paddingBottom: 0 }]}>
               <Text style={[ui.tlTitle, s.state === "todo" && { color: colors.textSecondary }, s.state === "current" && { color: colors.primary }]}>
@@ -219,7 +219,7 @@ export function PrimaryButton({
   style?: StyleProp<ViewStyle>;
 }) {
   const bg =
-    tone === "primary" ? colors.primary : tone === "danger" ? colors.dangerBg : tone === "success" ? colors.success : colors.surface;
+    tone === "primary" ? colors.primaryFill : tone === "danger" ? colors.dangerBg : tone === "success" ? colors.successFill : colors.surface;
   const fg = tone === "primary" || tone === "success" ? colors.onPrimary : tone === "danger" ? colors.danger : colors.primary;
   return (
     <TouchableOpacity

@@ -340,7 +340,7 @@ export default function SubmitComplaintScreen() {
             disabled={submitting}
           >
             {submitting ? (
-              <ActivityIndicator color={colors.surface} />
+              <ActivityIndicator color={colors.onPrimary} />
             ) : (
               <Text style={styles.submitButtonText}>
                 {type === "complaint" ? "Submit Complaint" : "Submit Doubt"}
@@ -383,7 +383,7 @@ export default function SubmitComplaintScreen() {
 const styles = themed(() => (StyleSheet.create({
   photoRow: { flexDirection: "row", gap: 10, flexWrap: "wrap" },
   photoThumb: { width: 88, height: 88, borderRadius: 16, backgroundColor: colors.surfaceAlt },
-  photoRemove: { position: "absolute", top: -6, right: -6, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.danger, alignItems: "center", justifyContent: "center" },
+  photoRemove: { position: "absolute", top: -6, right: -6, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.dangerFill, alignItems: "center", justifyContent: "center" },
   photoAdd: { width: 88, height: 88, borderRadius: 14, borderWidth: 1.5, borderStyle: "dashed", borderColor: colors.primary + "66", alignItems: "center", justifyContent: "center", gap: 2 },
   photoAddText: { fontSize: 11, fontWeight: "700", color: colors.primary },
   container: { flex: 1 },
@@ -424,7 +424,7 @@ const styles = themed(() => (StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.border,
   },
-  categoryChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  categoryChipActive: { backgroundColor: colors.primaryFill, borderColor: colors.primary },
   dropdownField: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -463,9 +463,9 @@ const styles = themed(() => (StyleSheet.create({
   },
   facultyOptionText: { ...typography.body, color: colors.textPrimary },
   categoryText: { fontSize: 14, color: colors.textPrimary, fontWeight: "700" },
-  categoryTextActive: { color: colors.surface },
+  categoryTextActive: { color: colors.onPrimary },
   submitButton: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryFill,
     borderRadius: radius.full,
     minHeight: 54,
     justifyContent: "center",
@@ -474,7 +474,7 @@ const styles = themed(() => (StyleSheet.create({
     ...clayShadowSoft,
   },
   submitButtonDisabled: { opacity: 0.6 },
-  submitButtonText: { color: colors.surface, fontWeight: "700", fontSize: 16 },
+  submitButtonText: { color: colors.onPrimary, fontWeight: "700", fontSize: 16 },
   historyHeader: { ...typography.h3, color: colors.textPrimary, marginTop: spacing.xl, marginBottom: spacing.sm },
   emptyText: { ...typography.body, color: colors.textSecondary },
   historyCard: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, marginBottom: spacing.sm, borderWidth: 1, borderColor: colors.border },

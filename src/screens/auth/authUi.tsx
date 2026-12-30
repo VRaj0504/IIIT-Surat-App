@@ -128,10 +128,10 @@ export function ErrorBox({ message }: { message: string }) {
   );
 }
 
-let googleBg = isDark ? colors.primary : colors.ink;
+let googleBg = isDark ? colors.primaryFill : colors.ink;
 let googleFg = isDark ? colors.onPrimary : colors.onInk;
 onThemeChange(() => {
-  googleBg = isDark ? colors.primary : colors.ink;
+  googleBg = isDark ? colors.primaryFill : colors.ink;
   googleFg = isDark ? colors.onPrimary : colors.onInk;
 });
 
@@ -157,7 +157,7 @@ export const authStyles = themed(() => (StyleSheet.create({
   primaryBtn: {
     height: 54,
     borderRadius: 16,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryFill,
     alignItems: "center",
     justifyContent: "center",
   },

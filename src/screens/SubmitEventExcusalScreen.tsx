@@ -292,7 +292,7 @@ export default function SubmitEventExcusalScreen() {
                   <Text style={styles.switchTitle}>Full day</Text>
                   <Text style={styles.switchSub}>{fullDay ? "Every class on these days is excused" : "Only classes inside the time below are excused"}</Text>
                 </View>
-                <Switch value={fullDay} onValueChange={setFullDay} trackColor={{ true: colors.primary, false: colors.border }} />
+                <Switch value={fullDay} onValueChange={setFullDay} trackColor={{ true: colors.primaryFill, false: colors.border }} />
               </View>
               {!fullDay && (
                 <View style={styles.row2}>
@@ -514,7 +514,7 @@ const styles = themed(() => (StyleSheet.create({
   resultRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: colors.surface, borderRadius: radius.md, padding: 12, marginTop: -6, marginBottom: 8 },
   resultText: { fontSize: 14, color: colors.textPrimary, flex: 1 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  chip: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6, maxWidth: "100%" },
+  chip: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.primaryFill, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6, maxWidth: "100%" },
   chipText: { color: colors.onPrimary, fontSize: 12.5, fontWeight: "700", flexShrink: 1 },
   sectionTitle: { fontSize: 13, fontWeight: "800", color: colors.textSecondary, textTransform: "uppercase", letterSpacing: 0.5, marginTop: spacing.xl, marginBottom: spacing.sm },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, marginBottom: spacing.sm },

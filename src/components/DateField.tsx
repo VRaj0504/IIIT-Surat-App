@@ -145,7 +145,7 @@ const s = themed(() => (StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap" },
   dow: { width: `${100 / 7}%`, textAlign: "center", fontSize: 12, fontWeight: "700", color: colors.textSecondary, paddingVertical: 6 },
   cell: { width: `${100 / 7}%`, aspectRatio: 1, alignItems: "center", justifyContent: "center", borderRadius: 999 },
-  cellOn: { backgroundColor: colors.primary },
+  cellOn: { backgroundColor: colors.primaryFill },
   day: { fontSize: 15, fontWeight: "600", color: colors.textPrimary },
   dayOn: { color: colors.onPrimary, fontWeight: "800" },
   dayOff: { color: colors.border },

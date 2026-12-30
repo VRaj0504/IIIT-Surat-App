@@ -37,7 +37,7 @@ export default class ErrorBoundary extends React.Component<Props, State> {
         <TouchableOpacity
           onPress={this.retry}
           accessibilityRole="button"
-          style={{ backgroundColor: colors.primary, paddingVertical: 12, paddingHorizontal: 28, borderRadius: 12 }}
+          style={{ backgroundColor: colors.primaryFill, paddingVertical: 12, paddingHorizontal: 28, borderRadius: 12 }}
         >
           <Text style={{ color: colors.onPrimary, fontWeight: "600" }}>Try again</Text>
         </TouchableOpacity>

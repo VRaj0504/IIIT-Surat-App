@@ -292,7 +292,7 @@ export default function ProfileScreen() {
               <Switch
                 value={previewRole === "faculty"}
                 onValueChange={(value) => setPreviewRole(value ? "faculty" : null)}
-                trackColor={{ false: colors.border, true: colors.primary }}
+                trackColor={{ false: colors.border, true: colors.primaryFill }}
                 thumbColor="#fff"
               />
             </View>
@@ -311,7 +311,7 @@ export default function ProfileScreen() {
               <Switch
                 value={darkOn}
                 onValueChange={(v) => chooseTheme(v ? "dark" : "light")}
-                trackColor={{ false: colors.border, true: colors.primary }}
+                trackColor={{ false: colors.border, true: colors.primaryFill }}
                 thumbColor="#fff"
                 accessibilityLabel="Dark theme"
               />

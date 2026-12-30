@@ -916,7 +916,7 @@ export default function MarkAttendanceScreen() {
           <View style={[styles.saveBar, barPad]}>
             <TouchableOpacity style={[styles.saveButton, styles.startButton]} onPress={() => setSetupOpen(false)}>
               <Text style={styles.saveButtonText}>Start attendance · {roster.length} students</Text>
-              <Ionicons name="arrow-forward" size={18} color={colors.surface} />
+              <Ionicons name="arrow-forward" size={18} color={colors.onPrimary} />
             </TouchableOpacity>
           </View>
         ) : null}
@@ -924,7 +924,7 @@ export default function MarkAttendanceScreen() {
           <View style={[styles.saveBar, barPad]}>
             <TouchableOpacity style={[styles.saveButton, { marginTop: 0 }]} onPress={handleSave} disabled={saving}>
               {saving ? (
-                <ActivityIndicator color={colors.surface} />
+                <ActivityIndicator color={colors.onPrimary} />
               ) : (
                 <Text style={styles.saveButtonText} numberOfLines={1}>
                   {wasSaved ? "Update" : "Save"} · {roster.length - absentSet.size} present · {absentSet.size} absent
@@ -1048,7 +1048,7 @@ const styles = themed(() => (StyleSheet.create({
   quickSub: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
   quickList: { marginTop: spacing.sm, gap: 6 },
   quickRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: colors.surfaceAlt },
-  quickRowActive: { backgroundColor: colors.primary },
+  quickRowActive: { backgroundColor: colors.primaryFill },
   quickTime: { width: 70, fontSize: 12, fontWeight: "700", color: colors.textSecondary },
   quickSubject: { fontSize: 14, fontWeight: "800", color: colors.textPrimary },
   quickMeta: { fontSize: 12, color: colors.textSecondary },
@@ -1061,9 +1061,9 @@ const styles = themed(() => (StyleSheet.create({
   helperNote: { ...typography.caption, color: colors.textSecondary, paddingHorizontal: spacing.md, marginTop: spacing.sm },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   chip: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.full, backgroundColor: colors.surface },
-  chipActive: { backgroundColor: colors.primary },
+  chipActive: { backgroundColor: colors.primaryFill },
   chipText: { ...typography.body, color: colors.textSecondary, fontWeight: "600", fontSize: 13 },
-  chipTextActive: { color: colors.surface },
+  chipTextActive: { color: colors.onPrimary },
   input: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,
@@ -1073,7 +1073,7 @@ const styles = themed(() => (StyleSheet.create({
     color: colors.textPrimary,
   },
   listContent: { paddingBottom: spacing.xl, gap: spacing.sm },
-  summaryCard: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginHorizontal: spacing.md, marginTop: spacing.md, padding: spacing.md, borderRadius: 20, backgroundColor: colors.primary },
+  summaryCard: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginHorizontal: spacing.md, marginTop: spacing.md, padding: spacing.md, borderRadius: 20, backgroundColor: colors.primaryFill },
   summaryTitle: { fontSize: 16, fontWeight: "800", color: colors.onPrimary },
   summaryMeta: { fontSize: 12, color: colors.heroMuted, marginTop: 2 },
   summaryCompact: { marginTop: spacing.sm, paddingVertical: spacing.sm, borderRadius: 16 },
@@ -1083,7 +1083,7 @@ const styles = themed(() => (StyleSheet.create({
   segBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, minHeight: 40, paddingHorizontal: 4, borderRadius: radius.full },
   copyBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 44, marginTop: spacing.md, borderRadius: radius.full, borderWidth: 1.5, borderColor: colors.primary, backgroundColor: colors.surface },
   copyText: { fontSize: 14, fontWeight: "700", color: colors.primary },
-  segBtnOn: { backgroundColor: colors.primary },
+  segBtnOn: { backgroundColor: colors.primaryFill },
   segText: { fontSize: 14, fontWeight: "700", color: colors.textSecondary },
   segTextOn: { color: colors.onPrimary },
   reviewCard: { marginTop: spacing.md, backgroundColor: colors.surface, borderRadius: 24, padding: spacing.lg, borderWidth: 1.5, borderColor: colors.border },
@@ -1099,7 +1099,7 @@ const styles = themed(() => (StyleSheet.create({
   searchInput: { flex: 1, paddingVertical: 10, fontSize: 14, color: colors.textPrimary },
   saveBar: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: spacing.lg, backgroundColor: colors.gradientEnd },
   doneCard: { marginTop: spacing.md, backgroundColor: colors.surface, borderRadius: 24, padding: spacing.lg, alignItems: "center", borderWidth: 1.5, borderColor: colors.border },
-  doneIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.success, alignItems: "center", justifyContent: "center" },
+  doneIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.successFill, alignItems: "center", justifyContent: "center" },
   doneTitle: { marginTop: spacing.md, fontSize: 20, fontWeight: "800", color: colors.textPrimary },
   doneMeta: { marginTop: 4, fontSize: 15, fontWeight: "700", color: colors.textSecondary },
   doneSync: { marginTop: spacing.sm, fontSize: 12, color: colors.textSecondary, textAlign: "center" },
@@ -1107,7 +1107,7 @@ const styles = themed(() => (StyleSheet.create({
   secondaryText: { fontWeight: "700", fontSize: 15, color: colors.textPrimary },
   listTools: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginTop: spacing.sm },
   filterChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.full, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  filterChipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  filterChipOn: { backgroundColor: colors.primaryFill, borderColor: colors.primary },
   filterChipText: { fontSize: 12, fontWeight: "700", color: colors.textSecondary },
   dutyTag: { fontSize: 11.5, fontWeight: "800", color: colors.tile.lilac.fg, marginTop: 2 },
   rollBadge: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.surfaceAlt, alignItems: "center", justifyContent: "center", marginRight: spacing.sm },
@@ -1137,16 +1137,16 @@ const styles = themed(() => (StyleSheet.create({
     minWidth: 68,
     justifyContent: "center",
   },
-  statusPillPresent: { backgroundColor: colors.success },
-  statusPillAbsent: { backgroundColor: colors.danger },
-  statusPillText: { color: colors.surface, fontSize: 11, fontWeight: "700" },
+  statusPillPresent: { backgroundColor: colors.successFill },
+  statusPillAbsent: { backgroundColor: colors.dangerFill },
+  statusPillText: { color: colors.onPrimary, fontSize: 11, fontWeight: "700" },
   saveButton: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryFill,
     borderRadius: radius.full,
     paddingVertical: spacing.md,
     alignItems: "center",
     marginTop: spacing.lg,
     ...clayShadowSoft,
   },
-  saveButtonText: { color: colors.surface, fontWeight: "700", fontSize: 15 },
+  saveButtonText: { color: colors.onPrimary, fontWeight: "700", fontSize: 15 },
 })));

@@ -564,7 +564,7 @@ const styles = themed(() => (StyleSheet.create({
   sectionTitle: { fontSize: 15, fontWeight: "800", color: colors.textPrimary, flex: 1 },
   sectionHint: { fontSize: 12, color: colors.textSecondary, marginTop: -4, marginBottom: spacing.sm },
   countBadge: {
-    backgroundColor: colors.danger,
+    backgroundColor: colors.dangerFill,
     borderRadius: radius.full,
     minWidth: 22,
     paddingHorizontal: 6,

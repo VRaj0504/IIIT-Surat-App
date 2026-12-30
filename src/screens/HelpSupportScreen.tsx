@@ -131,7 +131,7 @@ const styles = themed(() => (StyleSheet.create({
   primaryBtn: {
     flexDirection: "row",
     gap: spacing.sm,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryFill,
     borderRadius: radius.md,
     paddingVertical: spacing.md,
     alignItems: "center",

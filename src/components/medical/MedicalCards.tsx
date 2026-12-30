@@ -290,7 +290,7 @@ export function MedicalReviewCard({ r, me }: { r: MedicalRequest; me: { uid: str
           ) : null}
           <SignaturePad value={sig} onChange={setSig} />
           <View style={s.remember}>
-            <Switch value={remember} onValueChange={setRemember} trackColor={{ true: colors.primary, false: colors.border }} />
+            <Switch value={remember} onValueChange={setRemember} trackColor={{ true: colors.primaryFill, false: colors.border }} />
             <Text style={s.rememberText}>Remember my signature</Text>
           </View>
           <View style={s.row}>
@@ -341,7 +341,7 @@ const s = themed(() => (StyleSheet.create({
   row: { flexDirection: "row", gap: spacing.sm },
   roleRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   roleChip: { borderWidth: 1.5, borderColor: colors.border, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
-  roleChipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  roleChipOn: { backgroundColor: colors.primaryFill, borderColor: colors.primary },
   roleChipText: { fontSize: 12, fontWeight: "700", color: colors.textPrimary },
   cert: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: colors.successBg, borderRadius: radius.md, padding: 8 },
   certName: { flex: 1, fontSize: 13, fontWeight: "600", color: colors.textPrimary },

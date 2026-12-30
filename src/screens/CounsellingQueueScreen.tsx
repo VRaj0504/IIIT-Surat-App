@@ -172,7 +172,7 @@ const styles = themed(() => (StyleSheet.create({
     fontSize: 11,
     fontWeight: "800",
     color: colors.onPrimary,
-    backgroundColor: colors.danger,
+    backgroundColor: colors.dangerFill,
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
     borderRadius: radius.sm,
@@ -194,12 +194,12 @@ const styles = themed(() => (StyleSheet.create({
   actionRow: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.sm },
   actionButton: {
     flex: 1,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryFill,
     borderRadius: radius.md,
     paddingVertical: spacing.sm,
     alignItems: "center",
   },
-  actionButtonText: { color: colors.surface, fontWeight: "700", fontSize: 13 },
+  actionButtonText: { color: colors.onPrimary, fontWeight: "700", fontSize: 13 },
   closeButton: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   closeButtonText: { color: colors.textPrimary, fontWeight: "700", fontSize: 13 },
 })));

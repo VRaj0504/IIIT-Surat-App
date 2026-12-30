@@ -230,7 +230,7 @@ export default function CompleteProfileScreen() {
 
 const styles = themed(() => (StyleSheet.create({
   topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  stepOn: { width: 28, height: 6, borderRadius: 3, backgroundColor: colors.primary },
+  stepOn: { width: 28, height: 6, borderRadius: 3, backgroundColor: colors.primaryFill },
   stepText: { fontSize: 12, fontWeight: "700", color: colors.textSecondary, marginLeft: 6 },
   accountCard: {
     flexDirection: "row",
@@ -245,7 +245,7 @@ const styles = themed(() => (StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryFill,
     alignItems: "center",
     justifyContent: "center",
   },

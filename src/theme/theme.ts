@@ -6,7 +6,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 type Badge = { bg: string; fg: string };
 
 export type Palette = {
+  /** Blue for text, icons and borders. For a blue background use primaryFill. */
   primary: string;
+  /** Blue behind onPrimary text. */
+  primaryFill: string;
+  successFill: string;
+  dangerFill: string;
+  accentFill: string;
   primaryDark: string;
   onPrimary: string;
   accent: string;
@@ -50,6 +56,10 @@ export type Palette = {
 
 const light: Palette = {
   primary: '#0B3D91',
+  primaryFill: '#0B3D91',
+  successFill: '#15803D',
+  dangerFill: '#C1442E',
+  accentFill: '#C2540F',
   primaryDark: '#082A66',
   onPrimary: '#FFFFFF',
   accent: '#D9661F',
@@ -60,7 +70,7 @@ const light: Palette = {
   textSecondary: '#5B6478',
   border: '#E1E6EF',
   success: '#15803D',
-  danger: '#C1442E',
+  danger: '#B83F2A',
   warning: '#9A4A0F',
   successBg: '#DCFCE7',
   successFg: '#14532D',
@@ -104,7 +114,11 @@ const light: Palette = {
 };
 
 const dark: Palette = {
-  primary: '#4D7CE6',
+  primary: '#8FB0FF',
+  primaryFill: '#2F5FD0',
+  successFill: '#15803D',
+  dangerFill: '#C93A3F',
+  accentFill: '#C2540F',
   primaryDark: '#3A64C4',
   onPrimary: '#FFFFFF',
   accent: '#E8702A',
@@ -114,8 +128,8 @@ const dark: Palette = {
   textPrimary: '#E8EDF7',
   textSecondary: '#A3AEC4',
   border: '#26324D',
-  success: '#1F9D55',
-  danger: '#E5484D',
+  success: '#34C172',
+  danger: '#F47C80',
   warning: '#E0A320',
   successBg: '#11301F',
   successFg: '#86EFAC',
@@ -133,7 +147,7 @@ const dark: Palette = {
   inkMuted: '#A9B6D3',
   heroBg: '#17357A',
   heroText: '#FFFFFF',
-  heroMuted: '#B9C9EE',
+  heroMuted: '#DCE6FB',
   heroChip: 'rgba(255,255,255,0.14)',
   gradientStart: '#0B1220',
   gradientEnd: '#0E1628',

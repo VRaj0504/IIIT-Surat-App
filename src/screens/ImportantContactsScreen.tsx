@@ -159,7 +159,7 @@ const styles = themed(() => (StyleSheet.create({
   searchInput: { flex: 1, fontSize: 14, color: colors.textPrimary, padding: 0 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: spacing.sm },
   chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: radius.full, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipOn: { backgroundColor: colors.primaryFill, borderColor: colors.primary },
   chipText: { fontSize: 13, fontWeight: "700", color: colors.textPrimary },
   chipTextOn: { color: colors.onPrimary },
   round: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surfaceAlt, alignItems: "center", justifyContent: "center" },

@@ -143,7 +143,7 @@ function SignBox({ x, uid, onDone }: { x: EventExcusal; uid: string; onDone: () 
       />
       <SignaturePad value={sig} onChange={setSig} />
       <View style={s.remember}>
-        <Switch value={remember} onValueChange={setRemember} trackColor={{ true: colors.primary, false: colors.border }} />
+        <Switch value={remember} onValueChange={setRemember} trackColor={{ true: colors.primaryFill, false: colors.border }} />
         <Text style={s.rememberText}>Remember my signature</Text>
       </View>
       <View style={{ flexDirection: "row", gap: 8 }}>

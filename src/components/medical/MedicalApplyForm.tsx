@@ -351,7 +351,7 @@ export default function MedicalApplyForm({
       <Section title="Email intimation">
         <View style={s.switchRow}>
           <Text style={s.switchText}>I emailed the Course Coordinator, Office, HoD, Dean Academics and Chief Warden about this leave</Text>
-          <Switch value={intimationSent} onValueChange={setIntimationSent} trackColor={{ true: colors.primary, false: colors.border }} />
+          <Switch value={intimationSent} onValueChange={setIntimationSent} trackColor={{ true: colors.primaryFill, false: colors.border }} />
         </View>
         {intimationSent ? (
           <View style={{ marginTop: spacing.sm, maxWidth: 260 }}>

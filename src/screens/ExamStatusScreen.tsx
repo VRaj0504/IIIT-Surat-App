@@ -248,7 +248,7 @@ export default function ExamStatusScreen() {
                     styles.progressFill,
                     {
                       width: `${Math.min(100, (status.creditTarget.earned / status.creditTarget.needed) * 100)}%`,
-                      backgroundColor: status.creditTarget.earned >= status.creditTarget.needed ? colors.success : colors.primary,
+                      backgroundColor: status.creditTarget.earned >= status.creditTarget.needed ? colors.successFill : colors.primaryFill,
                     },
                   ]}
                 />
@@ -463,7 +463,7 @@ const styles = themed(() => (StyleSheet.create({
   regStatus: { ...typography.caption, color: colors.textPrimary, fontWeight: "700" },
   regRemark: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },
   eventActions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.sm },
-  primaryBtn: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: 10, alignItems: "center", justifyContent: "center" },
+  primaryBtn: { backgroundColor: colors.primaryFill, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: 10, alignItems: "center", justifyContent: "center" },
   primaryBtnText: { color: colors.onPrimary, fontWeight: "700" },
   secondaryBtn: { flexDirection: "row", gap: 6, alignItems: "center", borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   secondaryBtnText: { color: colors.primary, fontWeight: "700" },

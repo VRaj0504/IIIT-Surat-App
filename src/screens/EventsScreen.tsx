@@ -197,7 +197,7 @@ export default function EventsScreen() {
 }
 
 const styles = themed(() => (StyleSheet.create({
-  register: { flexDirection: "row", alignItems: "center", gap: 5, alignSelf: "flex-start", marginTop: 8, backgroundColor: colors.primary, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
+  register: { flexDirection: "row", alignItems: "center", gap: 5, alignSelf: "flex-start", marginTop: 8, backgroundColor: colors.primaryFill, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
   registerText: { fontSize: 12, fontWeight: "800", color: colors.onPrimary },
   container: { flex: 1, paddingHorizontal: spacing.md },
   searchRow: {
@@ -220,9 +220,9 @@ const styles = themed(() => (StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipActive: { backgroundColor: colors.primaryFill, borderColor: colors.primary },
   chipText: { fontSize: 13, fontWeight: "600", color: colors.textSecondary },
-  chipTextActive: { color: colors.surface },
+  chipTextActive: { color: colors.onPrimary },
   listContent: { paddingBottom: spacing.xl },
   sectionTitle: { ...typography.h3, color: colors.textPrimary, marginTop: spacing.md, marginBottom: spacing.sm },
   emptyText: { ...typography.body, color: colors.textSecondary, marginTop: spacing.xl, textAlign: "center" },
