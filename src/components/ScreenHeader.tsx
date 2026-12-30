@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing, typography, radius } from '../theme/theme';
+import { colors, spacing, typography, radius, themed } from '../theme/theme';
 
 type ScreenHeaderProps = {
   title: string;
@@ -29,7 +29,7 @@ export default function ScreenHeader({ title, subtitle, actionIcon, onAction, sh
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -48,4 +48,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 2,
   },
-});
+})));

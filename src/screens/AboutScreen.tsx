@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";
-import { colors, spacing } from "../theme/theme";
+import { colors, spacing, themed } from "../theme/theme";
 import appJson from "../../app.json";
 
 const APP_VERSION = appJson.expo?.version ?? "1.0.0";
@@ -35,7 +35,7 @@ export default function AboutScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
   content: { padding: 18, paddingBottom: spacing.xl * 2 },
   hero: { backgroundColor: colors.surface, borderRadius: 26, padding: 22, alignItems: "center" },
@@ -65,4 +65,4 @@ const styles = StyleSheet.create({
   creditName: { fontSize: 22, fontWeight: "800", letterSpacing: -0.4, color: colors.onInk, marginTop: 2 },
   creditMeta: { fontSize: 13, fontWeight: "600", color: colors.inkMuted, marginTop: 2 },
   footer: { fontSize: 12, fontWeight: "600", color: colors.textSecondary, marginTop: 20, textAlign: "center" },
-});
+})));

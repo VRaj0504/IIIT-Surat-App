@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { StyleProp, StyleSheet, View, ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming, Easing } from "react-native-reanimated";
-import { colors, spacing, radius } from "../theme/theme";
+import { colors, spacing, radius, themed } from "../theme/theme";
 
 export function Bone({ style }: { style?: StyleProp<ViewStyle> }) {
   const o = useSharedValue(0.55);
@@ -39,9 +39,9 @@ export default function SkeletonList({ count = 4, lines = 2, avatar = true, styl
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => (StyleSheet.create({
   bone: { backgroundColor: colors.surfaceAlt, borderRadius: 6 },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, borderWidth: 1, borderColor: colors.border },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   avatar: { width: 40, height: 40, borderRadius: 20 },
-});
+})));

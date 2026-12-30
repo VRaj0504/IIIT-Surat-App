@@ -4,7 +4,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
-import { colors, spacing, radius } from "../theme/theme";
+import { colors, spacing, radius, themed } from "../theme/theme";
 import { Card, FieldLabel, PrimaryButton, Section, Segmented, SelectField, SheetPicker, ui } from "../components/ui";
 import { KeyboardAwareScrollView } from "../components/KeyboardAware";
 import DateField, { todayIso } from "../components/DateField";
@@ -288,7 +288,7 @@ export default function FormBuilderScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.md, paddingBottom: 60 },
   club: { fontSize: 12, fontWeight: "800", letterSpacing: 0.6, color: colors.textSecondary, textTransform: "uppercase", marginBottom: spacing.sm },
@@ -310,4 +310,4 @@ const styles = StyleSheet.create({
   hint: { fontSize: 12, color: colors.textSecondary, marginTop: 2, marginBottom: spacing.sm },
   clear: { marginTop: -6, marginBottom: spacing.md },
   error: { color: colors.danger, fontWeight: "700", marginBottom: spacing.md },
-});
+})));

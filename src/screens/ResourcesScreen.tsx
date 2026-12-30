@@ -24,7 +24,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { colors, spacing, radius, typography, clayShadowSoft } from "../theme/theme";
+import { colors, spacing, radius, typography, clayShadowSoft, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import { subscribeToResources, deleteResource, Resource } from "../firebase/resourceService";
 import { getCurrentSemester } from "../utils/academicInfo";
@@ -46,12 +46,12 @@ import { openSafeUrl } from "../utils/safeLink";
 
 const NEW_WINDOW_S = 7 * 24 * 60 * 60;
 
-const typeTone: Record<ResourceType, { bg: string; fg: string }> = {
+const typeTone: Record<ResourceType, { bg: string; fg: string }> = themed(() => ({
   Notes: colors.tile.blue,
   Slides: colors.tile.yellow,
   Assignment: colors.tile.mint,
   PYQ: colors.tile.peach,
-};
+}));
 
 const typeIcons: Record<ResourceType, keyof typeof Ionicons.glyphMap> = {
   Notes: "document-text-outline",
@@ -64,7 +64,7 @@ const SHORT_TYPE: Record<ResourceType, string> = { Notes: "Notes", Slides: "Slid
 
 const CHIP_LABEL: Record<ResourceType, string> = { Notes: "Notes", Slides: "Slides", Assignment: "Assignments", PYQ: "PYQs" };
 
-const tileTones = [colors.tile.blue, colors.tile.mint, colors.tile.peach, colors.tile.lilac, colors.tile.yellow, colors.tile.pink];
+const tileTones = themed(() => ([colors.tile.blue, colors.tile.mint, colors.tile.peach, colors.tile.lilac, colors.tile.yellow, colors.tile.pink]));
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 type Filter = ResourceType | "all";
@@ -428,10 +428,15 @@ export default function ResourcesScreen() {
       return;
     }
     const semester = getCurrentSemester(profile.admissionYear, undefined, profile.program);
-    const unsubscribe = subscribeToCurriculum(profile.branch, semester, (subjects) => {
-      setSemesterSubjects(subjects);
-      setCurriculumLoading(false);
-    });
+    const unsubscribe = subscribeToCurriculum(
+      profile.branch,
+      semester,
+      (subjects) => {
+        setSemesterSubjects(subjects);
+        setCurriculumLoading(false);
+      },
+      profile.admissionYear,
+    );
     return () => unsubscribe();
   }, [profile?.branch, profile?.admissionYear]);
 
@@ -826,7 +831,7 @@ export default function ResourcesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { flex: 1, paddingHorizontal: spacing.md },
   flex: { flex: 1 },
   loadingContainer: { flex: 1, alignItems: "center", justifyContent: "center" },
@@ -1008,4 +1013,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   portalPillText: { color: colors.onPrimary, fontWeight: "800", fontSize: 14 },
-});
+})));

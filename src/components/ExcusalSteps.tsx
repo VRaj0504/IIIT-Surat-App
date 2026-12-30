@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors } from "../theme/theme";
+import { colors, themed } from "../theme/theme";
 import { SIGN_STEPS, STEP_SHORT, type EventExcusal } from "../firebase/eventExcusalService";
 
 /** FIC ✓ → DSW ✓ → Dean … progress for a 3-signature event excusal. */
@@ -32,9 +32,9 @@ export default function ExcusalSteps({ x }: { x: EventExcusal }) {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => (StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", marginTop: 8 },
   pill: { flexDirection: "row", alignItems: "center", gap: 4, borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
   text: { fontSize: 11.5, fontWeight: "800" },
   line: { flex: 1, height: 2, backgroundColor: colors.border, marginHorizontal: 4, maxWidth: 24 },
-});
+})));

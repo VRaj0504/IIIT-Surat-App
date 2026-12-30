@@ -150,7 +150,7 @@ zip -r app.zip . -x "node_modules/*" "*/node_modules/*" "scripts/serviceAccountK
 | Excusal and medical submit | 15 an hour per user | `excusalFlow.ts`, `medicalRequest.ts` |
 | Excusal and medical approve/reject | 200 an hour per user | same files |
 | Class changes | 60 an hour per user | `classChange.ts` |
-| AI scans (poster, timetable, exam sheet) | daily cap per user | `quota.ts` |
+| AI scans (poster, timetable) | daily cap per user | `quota.ts` |
 
 ## 9. Routine checks
 

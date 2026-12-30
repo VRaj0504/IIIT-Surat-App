@@ -5,7 +5,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/types';
-import { colors, spacing, typography, isDark } from '../theme/theme';
+import { colors, spacing, typography, isDark, themed } from '../theme/theme';
 import { useAuth } from '../context/AuthContext';
 import { subscribeToClubs, subscribeToAllUpcomingEvents, isFollowingClub, Club, ClubEvent } from '../firebase/clubsService';
 import { getClubIcon } from '../data/clubIcons';
@@ -231,7 +231,7 @@ export default function ClubsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
   container: { flex: 1, paddingHorizontal: 18 },
   header: { flexDirection: 'row', alignItems: 'flex-end', paddingTop: spacing.md, marginBottom: 14, gap: 12 },
@@ -303,4 +303,4 @@ const styles = StyleSheet.create({
   clubIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   clubName: { fontSize: 14, fontWeight: '800', color: colors.textPrimary, letterSpacing: -0.2, lineHeight: 18 },
   clubCat: { fontSize: 12, fontWeight: '600', color: colors.textSecondary },
-});
+})));

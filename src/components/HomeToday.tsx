@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, radius, spacing } from "../theme/theme";
+import { colors, radius, spacing, themed } from "../theme/theme";
 import TapCard from "./TapCard";
 import { useAuth } from "../context/AuthContext";
 import { useMessMenu } from "../firebase/messMenuService";
@@ -102,7 +102,7 @@ export default function HomeToday({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   wrap: { gap: spacing.sm, marginBottom: spacing.sm },
   card: {
     flexDirection: "row",
@@ -121,4 +121,4 @@ const styles = StyleSheet.create({
   title: { fontSize: 15, fontWeight: "700", color: colors.textPrimary },
   more: { fontSize: 13, fontWeight: "600", color: colors.textSecondary },
   sub: { fontSize: 13, color: colors.textSecondary, marginTop: 1 },
-});
+})));

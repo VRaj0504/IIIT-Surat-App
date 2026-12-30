@@ -3,7 +3,6 @@ import {defineSecret} from "firebase-functions/params";
 import {getFirestore, FieldValue} from "firebase-admin/firestore";
 import {getAuth} from "firebase-admin/auth";
 import * as crypto from "crypto";
-import * as nodemailer from "nodemailer";
 import {callerIp, rateLimit} from "./rateLimit";
 import {COLLEGE_DOMAIN} from "./college";
 
@@ -24,7 +23,7 @@ const hashCode = (email: string, code: string, salt: string) =>
   crypto.createHash("sha256").update(`${email}:${code}:${salt}`).digest("hex");
 
 async function sendMail(to: string, code: string) {
-  const transport = nodemailer.createTransport({
+  const transport = (await import("nodemailer")).createTransport({
     service: "gmail",
     auth: {user: smtpUser.value(), pass: smtpPass.value()},
   });

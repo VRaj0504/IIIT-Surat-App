@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Alert, TextInput, Linking } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing, radius } from "../theme/theme";
+import { colors, spacing, radius, themed } from "../theme/theme";
 import { Card, EmptyState, PrimaryButton, Segmented, StatusPill, Timeline, TimelineStep, dateRange, ui } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 import SkeletonList from "../components/Skeleton";
@@ -549,7 +549,7 @@ export default function LeaveRequestsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   listContent: { padding: spacing.md, paddingBottom: spacing.xl * 2 },
   sectionTitleRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginTop: spacing.sm, marginBottom: spacing.sm },
@@ -642,4 +642,4 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
   },
   historyTitle: { fontSize: 14, color: colors.textPrimary, fontWeight: "700" },
-});
+})));

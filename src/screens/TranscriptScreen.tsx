@@ -4,7 +4,7 @@ import { useNavigation } from "@react-navigation/native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing, radius, typography, clayShadowSoft } from "../theme/theme";
+import { colors, spacing, radius, typography, clayShadowSoft, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import { subscribeToMyGrades, computeTranscript, GradeEntry } from "../firebase/gradesService";
 import LoadingSpinner from "../components/LoadingSpinner";
@@ -80,7 +80,7 @@ export default function TranscriptScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { flex: 1 },
   content: { padding: spacing.md, paddingBottom: spacing.xl * 2 },
   header: { ...typography.h2, color: colors.textPrimary },
@@ -111,4 +111,4 @@ const styles = StyleSheet.create({
   subjectRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 4 },
   subjectName: { ...typography.body, color: colors.textPrimary, flex: 1 },
   subjectMeta: { fontSize: 12, color: colors.textSecondary },
-});
+})));

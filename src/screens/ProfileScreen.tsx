@@ -9,12 +9,11 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
-import { colors, spacing, typography, themePreference, saveThemePreference, markThemeRestart, paletteFor, type ThemePreference } from "../theme/theme";
+import { colors, spacing, typography, themePreference, saveThemePreference, setTheme, type ThemePreference, themed } from "../theme/theme";
 import { canPreviewRoles, useAuth } from "../context/AuthContext";
 import { getCurrentSemester } from "../utils/academicInfo";
 import TapCard from "../components/TapCard";
 import { openFacultyPortal } from "../utils/portal";
-import { restartApp } from "../utils/restartApp";
 import { PRIVACY_POLICY_URL } from "../config/college";
 import { useTabBarSpace } from "../utils/tabBarSpace";
 
@@ -87,25 +86,15 @@ export default function ProfileScreen() {
   const [deleting, setDeleting] = useState(false);
   const [themeChoice, setThemeChoice] = useState<ThemePreference>(themePreference);
   const darkOn = themeChoice === "system" ? Appearance.getColorScheme() === "dark" : themeChoice === "dark";
-  const [applyingTheme, setApplyingTheme] = useState(false);
-  const chooseTheme = async (v: ThemePreference) => {
+  const chooseTheme = (v: ThemePreference) => {
     setThemeChoice(v);
-    await saveThemePreference(v);
-    await markThemeRestart();
-    setApplyingTheme(true);
-    setTimeout(async () => {
-      const ok = await restartApp();
-      if (!ok) {
-        setApplyingTheme(false);
-        Alert.alert("Theme saved", "Close and reopen the app to apply it.");
-      }
-    }, 450);
+    saveThemePreference(v);
+    setTimeout(() => setTheme(v), 160);
   };
-  const target = paletteFor(themeChoice);
   const groups = React.useMemo(
     () =>
       GROUPS.map((g, i) =>
-        i === 0 && isStudent
+        i === 0 && isStudent && Platform.OS !== "ios"
           ? { ...g, rows: [{ label: "CollegeGo Prep", sub: "Placement prep, contests and company questions", icon: "rocket-outline" as const, route: "Plus" as const, tone: "blue" as const }, ...g.rows] }
           : g,
       ),
@@ -167,12 +156,6 @@ export default function ProfileScreen() {
 
   return (
     <View style={styles.page}>
-      <Modal visible={applyingTheme} transparent animationType="fade" statusBarTranslucent>
-        <View style={[styles.themeCover, { backgroundColor: target.background }]}>
-          <Ionicons name={darkOn ? "moon" : "sunny"} size={34} color={target.primary} />
-          <Text style={[styles.themeCoverText, { color: target.textPrimary }]}>{darkOn ? "Switching to dark theme" : "Switching to light theme"}</Text>
-        </View>
-      </Modal>
       <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
         <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: tabSpace }]} showsVerticalScrollIndicator={false}>
           <Text style={styles.h1}>Profile</Text>
@@ -323,11 +306,9 @@ export default function ProfileScreen() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.rowLabel}>Dark theme</Text>
-                <Text style={styles.rowSub}>{applyingTheme ? `Applying ${darkOn ? "dark" : "light"} theme…` : darkOn ? "On" : "Off"}</Text>
+                <Text style={styles.rowSub}>{darkOn ? "On" : "Off"}</Text>
               </View>
-              {applyingTheme ? <ActivityIndicator color={colors.primary} style={{ marginRight: 8 }} /> : null}
               <Switch
-                disabled={applyingTheme}
                 value={darkOn}
                 onValueChange={(v) => chooseTheme(v ? "dark" : "light")}
                 trackColor={{ false: colors.border, true: colors.primary }}
@@ -374,9 +355,7 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  themeCover: { flex: 1, alignItems: "center", justifyContent: "center", gap: 14 },
-  themeCoverText: { fontSize: 16, fontWeight: "700" },
+const styles = themed(() => (StyleSheet.create({
   portalCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.surface, borderRadius: 20, padding: 14, marginTop: 14 },
   page: { flex: 1, backgroundColor: colors.background },
   scroll: { paddingHorizontal: 18, paddingTop: spacing.md, paddingBottom: 110 },
@@ -419,4 +398,4 @@ const styles = StyleSheet.create({
   rowLabel: { fontSize: 15, fontWeight: "800", color: colors.textPrimary, letterSpacing: -0.2 },
   rowSub: { fontSize: 12, fontWeight: "600", color: colors.textSecondary, marginTop: 1 },
   logout: { marginTop: 14 },
-});
+})));

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, Linking, Alert } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing } from "../theme/theme";
+import { colors, spacing, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import { subscribeToActiveSos, subscribeToRecentClosedSos, setSosStatus, mapsUrl, SosAlert } from "../firebase/sosService";
 import LoadingSpinner from "../components/LoadingSpinner";
@@ -166,7 +166,7 @@ export default function SosAlertsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
   list: { padding: 18, paddingBottom: spacing.xl * 2, gap: 12 },
   card: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, borderWidth: 2 },
@@ -210,4 +210,4 @@ const styles = StyleSheet.create({
   },
   emptyTitle: { fontSize: 17, fontWeight: "800", color: colors.textPrimary },
   emptySub: { fontSize: 13, fontWeight: "600", color: colors.textSecondary, textAlign: "center", lineHeight: 19 },
-});
+})));

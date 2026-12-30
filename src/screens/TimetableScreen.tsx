@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Modal, Pressable,
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation } from "@react-navigation/native";
-import { colors, spacing, typography } from "../theme/theme";
+import { colors, spacing, typography, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import { getCurrentSemester } from "../utils/academicInfo";
 import {
@@ -548,7 +548,7 @@ function ClassCard({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
   container: { flex: 1, paddingHorizontal: 20 },
   header: { paddingTop: spacing.md, marginBottom: spacing.md },
@@ -625,4 +625,4 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
     paddingHorizontal: spacing.md,
   },
-});
+})));

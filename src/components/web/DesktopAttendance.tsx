@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors } from "../../theme/theme";
+import { colors, themed } from "../../theme/theme";
 import { SubjectAttendance, ATTENDANCE_TARGET } from "../../firebase/attendanceService";
 
 const pointer: any = { cursor: "pointer" };
@@ -153,7 +153,7 @@ function Stat({ label, value, color }: { label: string; value: string; color?: s
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => (StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 48 },
   wrap: { width: "100%", maxWidth: 1120, alignSelf: "center", gap: 20 },
@@ -191,4 +191,4 @@ const s = StyleSheet.create({
   emptyTitle: { fontSize: 18, fontWeight: "800", color: colors.textPrimary },
   muted: { fontSize: 14, color: colors.textSecondary },
   foot: { fontSize: 12, color: colors.textSecondary, lineHeight: 18 },
-});
+})));

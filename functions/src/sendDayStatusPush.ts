@@ -1,5 +1,6 @@
 import {onSchedule} from "firebase-functions/v2/scheduler";
 import {getFirestore} from "firebase-admin/firestore";
+import {noClassMessage} from "./breaks";
 import {getNoClassReason} from "./holidays";
 import {loadHolidayOverrides} from "./holidayOverrides";
 import {loadExamDocs, examDayMessage, currentSemester, sheetBranchFor} from "./examPeriod";
@@ -38,7 +39,14 @@ export const sendDayStatusPush = onSchedule(
     const todayIso = istDateIso();
     const holidayOverrides = await loadHolidayOverrides(db);
 
-    const holiday = getNoClassReason(todayIso) ?? holidayOverrides.get(todayIso) ?? null;
+    const reasonFor = (iso: string) => getNoClassReason(iso) ?? holidayOverrides.get(iso) ?? null;
+    const holiday = reasonFor(todayIso);
+    const holidayMessage = noClassMessage(todayIso, reasonFor);
+    if (holiday && !holidayMessage) {
+      // eslint-disable-next-line no-console
+      console.log(`[sendDayStatusPush] ${todayIso}: still ${holiday}, already announced`);
+      return;
+    }
 
     const snap = await db.collection("users").where("role", "in", ["student", "faculty"]).get();
     const users = snap.docs
@@ -47,11 +55,11 @@ export const sendDayStatusPush = onSchedule(
 
     // eslint-disable-next-line no-console
     console.log(`[sendDayStatusPush] ${todayIso}: holiday=${holiday ?? "none"}, ${snap.size} users, ${users.length} with push token`);
-    if (holiday) {
+    if (holidayMessage) {
       await sendExpoPush(
         users.flatMap((u) => tokensOf(u)),
-        "No classes today",
-        `Holiday today: ${holiday}.`,
+        holidayMessage.title,
+        holidayMessage.body,
         "sendDayStatusPush",
         {screen: "AcademicCalendar"},
       );

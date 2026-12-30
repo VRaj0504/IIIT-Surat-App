@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, RefreshControl, Pressable } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { colors, spacing } from "../theme/theme";
+import { colors, spacing, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import { subscribeToCurriculum, CurriculumSubject } from "../firebase/curriculumService";
 import { subscribeToMyLeaveApplications, excusedSessionSet, LeaveApplication } from "../firebase/leaveService";
@@ -26,12 +26,12 @@ const tone = (p: number) =>
       ? { fg: colors.warning, bg: colors.warningBg }
       : { fg: colors.danger, bg: colors.dangerBg };
 
-const STATUS_TONE: Record<"present" | "absent" | "excused" | "event", { bg: string; fg: string; label: string }> = {
+const STATUS_TONE: Record<"present" | "absent" | "excused" | "event", { bg: string; fg: string; label: string }> = themed(() => ({
   present: { bg: colors.successBg, fg: colors.success, label: "Present" },
   absent: { bg: colors.dangerBg, fg: colors.danger, label: "Absent" },
   excused: { bg: colors.warningBg, fg: colors.warning, label: "Excused" },
   event: { bg: colors.tile.lilac.bg, fg: colors.tile.lilac.fg, label: "Event" },
-};
+}));
 
 export default function MyAttendanceScreen() {
   const { profile } = useAuth();
@@ -53,7 +53,7 @@ export default function MyAttendanceScreen() {
 
   useEffect(() => {
     if (!ready) return;
-    const unsub = subscribeToCurriculum(profile!.branch!, semester!, setSubjects);
+    const unsub = subscribeToCurriculum(profile!.branch!, semester!, setSubjects, profile!.admissionYear);
 
     const t = setTimeout(() => setSubjects((s) => s ?? []), 6000);
     return () => {
@@ -126,7 +126,7 @@ export default function MyAttendanceScreen() {
   const low = rows.filter((r) => r.percentage < ATTENDANCE_TARGET);
 
   const pending = (subjects ?? []).filter(
-    (s) => !rows.some((r) => r.subjectCode.replace(/\s+/g, "").toUpperCase() === s.code.replace(/\s+/g, "").toUpperCase()),
+    (s) => !s.elective && !rows.some((r) => r.subjectCode.replace(/\s+/g, "").toUpperCase() === s.code.replace(/\s+/g, "").toUpperCase()),
   );
 
   if (isDesktop)
@@ -140,7 +140,7 @@ export default function MyAttendanceScreen() {
     >
       <Animated.View entering={FadeInDown.duration(350)} style={styles.hero}>
         <Text style={styles.heroKicker}>
-          Semester {semester} · {[profile!.branch, profile!.section].filter(Boolean).join(" ")}
+          Semester {semester} · {profile!.section && profile!.section !== profile!.branch ? `${profile!.branch} ${profile!.section}` : profile!.branch}
         </Text>
         {overall === null ? (
           <>
@@ -324,7 +324,7 @@ export default function MyAttendanceScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
   center: { alignItems: "center", justifyContent: "center", padding: 32, gap: 6 },
   content: { padding: 18, paddingBottom: spacing.xl * 2, gap: 10 },
@@ -391,4 +391,4 @@ const styles = StyleSheet.create({
   errorText: { flex: 1, color: colors.danger, fontSize: 13, fontWeight: "600" },
   emptyTitle: { fontSize: 17, fontWeight: "800", color: colors.textPrimary, marginTop: 6 },
   emptySub: { fontSize: 13, fontWeight: "600", color: colors.textSecondary, textAlign: "center" },
-});
+})));

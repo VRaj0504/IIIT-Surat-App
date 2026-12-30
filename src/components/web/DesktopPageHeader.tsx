@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import type { NativeStackHeaderProps } from "@react-navigation/native-stack";
-import { colors } from "../../theme/theme";
+import { colors, themed } from "../../theme/theme";
 
 export const DESKTOP_CONTENT_MAX = 1120;
 const pointer: any = { cursor: "pointer" };
@@ -32,7 +32,7 @@ export default function DesktopPageHeader({ options, route, navigation, back }: 
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => (StyleSheet.create({
   bar: { backgroundColor: colors.background, paddingTop: 24, paddingBottom: 4, paddingHorizontal: 32 },
   inner: { width: "100%", maxWidth: DESKTOP_CONTENT_MAX, alignSelf: "center", flexDirection: "row", alignItems: "center", gap: 14 },
   back: {
@@ -48,4 +48,4 @@ const s = StyleSheet.create({
   backHover: { backgroundColor: colors.surfaceAlt },
   title: { flex: 1, fontSize: 28, fontWeight: "800", letterSpacing: -0.6, color: colors.textPrimary },
   right: { flexDirection: "row", alignItems: "center", gap: 8 },
-});
+})));

@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Modal, Pressable 
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing, radius, typography } from "../theme/theme";
+import { colors, spacing, radius, typography, themed } from "../theme/theme";
 import { subscribeToAllTimetables, Timetable } from "../firebase/timetableService";
 import { getRoomAvailability, getAllTimeSlots, pickCurrentSlot, RoomStatus, getRoomDaySchedule, freeUntil, toMinutes } from "../utils/roomAvailability";
 import LoadingSpinner from "../components/LoadingSpinner";
@@ -265,7 +265,7 @@ export default function RoomAvailabilityScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   untilText: { fontSize: 10.5, fontWeight: "700", color: colors.success, opacity: 0.85 },
   tapHint: { fontSize: 12, color: colors.textSecondary, textAlign: "center", marginTop: spacing.sm },
   rs_sheetBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },
@@ -387,4 +387,4 @@ const styles = StyleSheet.create({
   occupiedMeta: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },
   emptyText: { ...typography.body, color: colors.textSecondary, marginTop: spacing.xl, textAlign: "center" },
   emptyNote: { ...typography.caption, color: colors.textSecondary, marginBottom: spacing.sm },
-});
+})));

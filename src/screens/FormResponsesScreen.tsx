@@ -4,7 +4,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
-import { colors, spacing, radius } from "../theme/theme";
+import { colors, spacing, radius, themed } from "../theme/theme";
 import { Card, EmptyState, SheetPicker } from "../components/ui";
 import {
   ClubForm,
@@ -25,12 +25,12 @@ type NavProp = NativeStackNavigationProp<RootStackParamList>;
 type RespRoute = RouteProp<RootStackParamList, "FormResponses">;
 type Filter = "all" | ResponseStatus;
 
-const TONE: Record<ResponseStatus, { bg: string; fg: string }> = {
+const TONE: Record<ResponseStatus, { bg: string; fg: string }> = themed(() => ({
   submitted: { bg: colors.tile.blue.bg, fg: colors.tile.blue.fg },
   shortlisted: { bg: colors.tile.yellow.bg, fg: colors.tile.yellow.fg },
   selected: { bg: colors.successBg, fg: colors.successFg },
   rejected: { bg: colors.surfaceAlt, fg: colors.textSecondary },
-};
+}));
 
 const ACTIONS: { status: ResponseStatus; label: string }[] = [
   { status: "shortlisted", label: "Shortlist" },
@@ -264,7 +264,7 @@ export default function FormResponsesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.md, paddingBottom: 60 },
   title: { fontSize: 20, fontWeight: "800", color: colors.textPrimary },
@@ -299,4 +299,4 @@ const styles = StyleSheet.create({
   statusRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: spacing.md },
   statusBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.full },
   statusText: { fontSize: 13, fontWeight: "800" },
-});
+})));

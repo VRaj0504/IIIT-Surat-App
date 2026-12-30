@@ -6,7 +6,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
-import { colors, spacing, radius, typography, clayShadowSoft } from "../theme/theme";
+import { colors, spacing, radius, typography, clayShadowSoft, themed } from "../theme/theme";
 import { subscribeToAllUpcomingEvents, subscribeToRecentPastEvents, ClubEvent } from "../firebase/clubsService";
 import { getClubIcon } from "../data/clubIcons";
 import GlassCard from "../components/GlassCard";
@@ -196,7 +196,7 @@ export default function EventsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   register: { flexDirection: "row", alignItems: "center", gap: 5, alignSelf: "flex-start", marginTop: 8, backgroundColor: colors.primary, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
   registerText: { fontSize: 12, fontWeight: "800", color: colors.onPrimary },
   container: { flex: 1, paddingHorizontal: spacing.md },
@@ -238,4 +238,4 @@ const styles = StyleSheet.create({
   eventTitle: { ...typography.body, color: colors.textPrimary, fontWeight: "600" },
   eventClub: { ...typography.caption, fontWeight: "600", marginTop: 2 },
   eventTime: { ...typography.caption, color: colors.textSecondary, marginLeft: spacing.sm },
-});
+})));

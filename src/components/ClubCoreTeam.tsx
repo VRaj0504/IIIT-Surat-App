@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Modal, TextInput, ScrollView, Alert, ActivityIndicator, Keyboard, Platform, useWindowDimensions } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing, radius, typography } from "../theme/theme";
+import { colors, spacing, radius, typography, themed } from "../theme/theme";
 import { Club, ClubCoreMember, CORE_ROLES, StudentHit, findClubStudents, updateClubCoreMembers } from "../firebase/clubsService";
 
 const SHOWN = 4;
@@ -258,7 +258,7 @@ export default function ClubCoreTeam({ club, canEdit }: { club: Club; canEdit: b
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
@@ -330,4 +330,4 @@ const styles = StyleSheet.create({
   addedText: { fontSize: 12, fontWeight: "700", color: colors.textSecondary },
   roleOption: { paddingVertical: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   roleOptionText: { ...typography.body, color: colors.textPrimary },
-});
+})));

@@ -5,7 +5,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
-import { colors, spacing, typography } from "../theme/theme";
+import { colors, spacing, typography, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import { subscribeToNotices, deleteNotice, Notice } from "../firebase/noticesService";
 import ContentMenu from "../components/ContentMenu";
@@ -271,7 +271,7 @@ export default function NoticesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
   container: { flex: 1, paddingHorizontal: 18 },
   header: { flexDirection: "row", alignItems: "flex-end", paddingTop: spacing.md, marginBottom: 12, gap: 12 },
@@ -348,4 +348,4 @@ const styles = StyleSheet.create({
   },
   emptyTitle: { fontSize: 16, fontWeight: "800", color: colors.textPrimary },
   emptySub: { fontSize: 13, fontWeight: "600", color: colors.textSecondary },
-});
+})));

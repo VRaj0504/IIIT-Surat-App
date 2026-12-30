@@ -15,7 +15,7 @@ import {
   Platform,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing, radius, typography, isDark } from "../theme/theme";
+import { colors, spacing, radius, typography, isDark, themed } from "../theme/theme";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -134,13 +134,13 @@ export function Segmented<T extends string>({
   );
 }
 
-const PILL: Record<string, { bg: string; fg: string; label: string }> = {
+const PILL: Record<string, { bg: string; fg: string; label: string }> = themed(() => ({
   pending: { bg: colors.warningBg, fg: colors.warning, label: "Pending" },
   approved: { bg: colors.successBg, fg: colors.successFg, label: "Approved" },
   rejected: { bg: colors.dangerBg, fg: colors.danger, label: "Rejected" },
   resolved: { bg: colors.successBg, fg: colors.successFg, label: "Resolved" },
   info: { bg: colors.badge.blue.bg, fg: colors.badge.blue.fg, label: "" },
-};
+}));
 
 export function StatusPill({ status, label }: { status: string; label?: string }) {
   const p = PILL[status] ?? PILL.info;
@@ -346,7 +346,7 @@ export function dateRange(from: string, to: string): string {
   return `${prettyDate(from)} – ${prettyDate(to)} · ${days} days`;
 }
 
-export const ui = StyleSheet.create({
+export const ui = themed(() => (StyleSheet.create({
   section: { marginBottom: spacing.lg },
   sectionHead: { flexDirection: "row", alignItems: "flex-end", marginBottom: spacing.sm },
   sectionTitle: { fontSize: 12, fontWeight: "800", letterSpacing: 0.7, color: colors.textSecondary, textTransform: "uppercase" },
@@ -472,4 +472,4 @@ export const ui = StyleSheet.create({
   sheetRowActive: { backgroundColor: colors.badge.blue.bg },
   sheetRowText: { fontSize: 15, color: colors.textPrimary, fontWeight: "600" },
   sheetRowSub: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
-});
+})));

@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking, Alert } 
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing, radius, typography, clayShadowSoft } from "../theme/theme";
+import { colors, spacing, radius, typography, clayShadowSoft, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import { getCurrentSemester } from "../utils/academicInfo";
 import { subscribeToExamSchedules, ExamSchedule, ExamEntry, entriesFor, isRestricted } from "../firebase/examScheduleService";
@@ -394,7 +394,7 @@ export default function ExamScheduleScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { flex: 1 },
   guideCard: {
     marginTop: spacing.md,
@@ -557,4 +557,4 @@ const styles = StyleSheet.create({
   quizMoreLabel: { fontSize: 12, fontWeight: "800", color: colors.textPrimary, marginTop: spacing.sm },
   quizMoreText: { fontSize: 13, color: colors.textPrimary, lineHeight: 19 },
   quizHint: { fontSize: 11, color: colors.textSecondary, marginTop: spacing.sm },
-});
+})));

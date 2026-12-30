@@ -1,4 +1,4 @@
-import { doc, getDoc, serverTimestamp, runTransaction } from "firebase/firestore";
+import { doc, getDoc } from "firebase/firestore";
 import { db } from "./firestore";
 
 export type MealSlot = "lunch" ;
@@ -42,12 +42,6 @@ function currentDateKey(now: Date = new Date()): string {
   return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
 }
 
-export function getCurrentMealSlot(now: Date = new Date()): MealSlot | null {
-  const minutesOfDay = now.getHours() * 60 + now.getMinutes();
-  const match = MEAL_WINDOWS.find((w) => minutesOfDay >= w.startMinutes && minutesOfDay <= w.endMinutes);
-  return match?.slot ?? null;
-}
-
 export type SubscriptionCheck = {
   active: boolean;
   name?: string;
@@ -67,51 +61,6 @@ export async function checkMySubscription(enrollmentNumber: string): Promise<Sub
   const m = monthSnap.exists() ? (monthSnap.data() as { active: boolean; name: string }) : null;
   if (m?.active) return { active: true, name: m.name, period: monthLabel(month), validTill: monthEndLabel(month) };
   return { active: false };
-}
-
-export type ScanResult =
-  | { status: "valid"; name: string; mealSlot: MealSlot }
-  | { status: "not_subscribed" }
-  | { status: "already_used"; mealSlot: MealSlot }
-  | { status: "outside_meal_hours" };
-
-export async function verifyAndLogMealScan(
-  enrollmentNumber: string,
-  scannedByUid: string,
-): Promise<ScanResult> {
-  const now = new Date();
-  const mealSlot = getCurrentMealSlot(now);
-  if (!mealSlot) return { status: "outside_meal_hours" };
-
-  const month = currentMonthKey(now);
-  const dateKey = currentDateKey(now);
-  const termRef = doc(db, "messSubscriptions", `${enrollmentNumber}_${currentTermKey(now)}`);
-  const subscriptionRef = doc(db, "messSubscriptions", `${enrollmentNumber}_${month}`);
-  const scanRef = doc(db, "messMealScans", `${enrollmentNumber}_${dateKey}_${mealSlot}`);
-
-  return runTransaction(db, async (tx) => {
-    const [termSnap, monthSnap, scanSnap] = await Promise.all([tx.get(termRef), tx.get(subscriptionRef), tx.get(scanRef)]);
-    const isActive = (s: typeof termSnap) => s.exists() && (s.data() as { active: boolean }).active;
-    const subscriptionSnap = isActive(termSnap) ? termSnap : monthSnap;
-
-    if (!isActive(subscriptionSnap)) {
-      return { status: "not_subscribed" } as ScanResult;
-    }
-    if (scanSnap.exists()) {
-      return { status: "already_used", mealSlot } as ScanResult;
-    }
-
-    const name = (subscriptionSnap.data() as { name: string }).name;
-    tx.set(scanRef, {
-      enrollmentNumber,
-      name,
-      mealSlot,
-      dateKey,
-      scannedAt: serverTimestamp(),
-      scannedBy: scannedByUid,
-    });
-    return { status: "valid", name, mealSlot } as ScanResult;
-  });
 }
 
 export type MealStatus = "scanned" | "missed" | "ongoing" | "upcoming";

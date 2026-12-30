@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as DocumentPicker from "expo-document-picker";
-import { colors, radius, spacing } from "../../theme/theme";
+import { colors, radius, spacing, themed } from "../../theme/theme";
 import { Card, PrimaryButton, Timeline, dateRange, ui } from "../ui";
 import {
   MedicalAttachment,
@@ -320,7 +320,7 @@ export function MedicalReviewCard({ r, me }: { r: MedicalRequest; me: { uid: str
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => (StyleSheet.create({
   card: { marginBottom: spacing.md },
   head: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   icon: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.badge.pink.bg, alignItems: "center", justifyContent: "center" },
@@ -350,4 +350,4 @@ const s = StyleSheet.create({
   remember: { flexDirection: "row", alignItems: "center", gap: 8 },
   rememberText: { fontSize: 13, color: colors.textPrimary },
   link: { fontSize: 13, fontWeight: "700", color: colors.primary },
-});
+})));

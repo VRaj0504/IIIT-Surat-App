@@ -16,7 +16,7 @@ import {
   spacing,
   radius,
   typography,
-  clayShadowSoft,
+  clayShadowSoft, themed,
 } from "../theme/theme";
 
 type Contact = {
@@ -152,7 +152,7 @@ export default function ImportantContactsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { flex: 1 },
   content: { padding: spacing.md, paddingBottom: spacing.xl },
   search: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: colors.surface, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: 10 },
@@ -210,4 +210,4 @@ const styles = StyleSheet.create({
     ...clayShadowSoft,
   },
   emptyText: { ...typography.caption, color: colors.textSecondary, lineHeight: 18 },
-});
+})));

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, Alert } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing, radius } from "../theme/theme";
+import { colors, spacing, radius, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import { subscribeToFacultyDirectory, FacultyMember } from "../firebase/facultyService";
 import {
@@ -371,7 +371,7 @@ export default function ApplyLeaveScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.md, paddingBottom: spacing.xl * 2 },
   contentDesk: { paddingHorizontal: 16, paddingTop: 16, width: "100%", maxWidth: 1180, alignSelf: "center" },
@@ -429,4 +429,4 @@ const styles = StyleSheet.create({
   reqTo: { fontSize: 13, color: colors.textSecondary, marginTop: spacing.sm, lineHeight: 19 },
   reportLink: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: spacing.xs },
   reportLinkText: { fontSize: 13, fontWeight: "700", color: colors.primary },
-});
+})));

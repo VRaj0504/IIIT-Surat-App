@@ -3,10 +3,10 @@ import { View, Text, StyleSheet, TouchableOpacity, Image, ScrollView } from "rea
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import QRCode from "react-native-qrcode-svg";
-import { colors, spacing, radius, typography, clayShadowSoft } from "../theme/theme";
+import { colors, spacing, radius, typography, clayShadowSoft, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import LoadingSpinner from "../components/LoadingSpinner";
+import PassQr from "../components/PassQr";
 import {
   checkMySubscription,
   getTodaysMealStatus,
@@ -19,12 +19,12 @@ const MEAL_LABELS: Record<MealSlot, string> = {
  
 };
 
-const STATUS_STYLE: Record<MealStatus, { icon: keyof typeof Ionicons.glyphMap; color: string; label: string }> = {
+const STATUS_STYLE: Record<MealStatus, { icon: keyof typeof Ionicons.glyphMap; color: string; label: string }> = themed(() => ({
   scanned: { icon: "checkmark-circle", color: colors.success, label: "Eaten" },
   missed: { icon: "close-circle", color: colors.danger, label: "Missed" },
   ongoing: { icon: "time-outline", color: colors.warning, label: "Now" },
   upcoming: { icon: "ellipse-outline", color: colors.textSecondary, label: "Upcoming" },
-};
+}));
 
 const BRANCH_FULL_NAMES: Record<string, string> = {
   CSE: "Computer Science & Engineering",
@@ -131,9 +131,9 @@ export default function ThaliPassScreen() {
                 <Text style={styles.qrName}>{profile?.name}</Text>
                 <Text style={styles.qrEnrollment}>{profile?.enrollmentNumber}</Text>
                 <View style={styles.qrWrap}>
-                  <QRCode value={profile?.enrollmentNumber ?? ""} size={180} color="#0E1A33" backgroundColor="#fff" />
+                  {!!profile && <PassQr uid={profile.uid} />}
                 </View>
-                <Text style={styles.qrHelper}>Show this at the canteen door — one scan per meal.</Text>
+                <Text style={styles.qrHelper}>Show this at the canteen door — one scan per meal. The code keeps changing, so a screenshot won't work.</Text>
               </View>
             )}
 
@@ -191,7 +191,7 @@ export default function ThaliPassScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { flex: 1, alignItems: "center" },
   header: { ...typography.h2, color: colors.textPrimary, marginTop: spacing.md },
 
@@ -280,4 +280,4 @@ const styles = StyleSheet.create({
   stepNumText: { fontSize: 12, fontWeight: "800", color: colors.badge.blue.fg },
   stepText: { flex: 1, fontSize: 14, lineHeight: 20, color: colors.textPrimary },
   emptySubtext: { ...typography.caption, color: colors.textSecondary, textAlign: "center" },
-});
+})));

@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import TapCard from './TapCard';
-import { colors, radius } from '../theme/theme';
+import { colors, radius, themed } from '../theme/theme';
 
 type ClayCardProps = {
   children: React.ReactNode;
@@ -45,7 +45,7 @@ export default function ClayCard({ children, style, onPress }: ClayCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   wrap: {
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
@@ -59,4 +59,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     overflow: 'hidden',
   },
-});
+})));

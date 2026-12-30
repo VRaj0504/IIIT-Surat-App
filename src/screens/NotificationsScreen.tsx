@@ -5,7 +5,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { colors, spacing, radius, typography } from "../theme/theme";
+import { colors, spacing, radius, typography, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import type { RootStackParamList } from "../navigation/types";
 import {
@@ -142,7 +142,7 @@ export default function NotificationsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { flex: 1 },
   actions: { flexDirection: "row", gap: spacing.lg },
   action: { color: colors.primary, fontWeight: "700", fontSize: 13 },
@@ -167,4 +167,4 @@ const styles = StyleSheet.create({
   emptyTitle: { ...typography.body, color: colors.textPrimary, fontWeight: "700" },
   emptyText: { ...typography.caption, color: colors.textSecondary, textAlign: "center" },
   hint: { textAlign: "center", fontSize: 11, color: colors.textSecondary, paddingVertical: spacing.sm },
-});
+})));

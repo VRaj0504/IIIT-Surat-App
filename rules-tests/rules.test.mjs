@@ -354,3 +354,15 @@ describe('prep study groups', () => {
     await assertFails(getDocs(collection(as(OTHER), 'prepGroups')));
   });
 });
+
+describe('pass keys', () => {
+  it('nobody can read or write the key behind a pass QR, not even its owner', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'passKeys', STUDENT.uid), { key: 'secret' });
+    });
+    for (const u of [STUDENT, OTHER, FACULTY, ADMIN]) {
+      await assertFails(getDoc(doc(as(u), 'passKeys', STUDENT.uid)));
+      await assertFails(setDoc(doc(as(u), 'passKeys', STUDENT.uid), { key: 'mine' }));
+    }
+  });
+});

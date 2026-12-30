@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Modal, Pressable, Text, TouchableOpacity, View, StyleSheet } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors } from "../theme/theme";
+import { colors, themed } from "../theme/theme";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
@@ -125,7 +125,7 @@ export default function DateField({
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => (StyleSheet.create({
   field: {
     flexDirection: "row",
     alignItems: "center",
@@ -152,4 +152,4 @@ const s = StyleSheet.create({
   today: { color: colors.primary, fontWeight: "800" },
   todayBtn: { alignSelf: "center", marginTop: 8, paddingVertical: 8, paddingHorizontal: 16 },
   todayText: { color: colors.primary, fontWeight: "700", fontSize: 14 },
-});
+})));

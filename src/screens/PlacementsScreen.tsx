@@ -15,7 +15,7 @@ import {
   spacing,
   radius,
   typography,
-  clayShadowSoft,
+  clayShadowSoft, themed,
 } from "../theme/theme";
 import { BranchStat } from "../data/placement";
 import { subscribeToPlacementStats, DEFAULT_PLACEMENT_STATS, PlacementStats } from "../firebase/placementStatsService";
@@ -158,7 +158,7 @@ function HighlightCard({ icon, label, value }: HighlightCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   drivesHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: spacing.md, marginBottom: spacing.sm },
   seeAll: { fontSize: 13, fontWeight: "800", color: colors.primary },
   drivesEmpty: { ...typography.caption, color: colors.textSecondary },
@@ -259,4 +259,4 @@ const styles = StyleSheet.create({
     color: colors.primary,
     fontWeight: "600",
   },
-});
+})));

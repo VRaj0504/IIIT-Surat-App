@@ -1,3 +1,4 @@
+import { resolveSubject } from "../utils/curriculumScheme";
 import { doc, setDoc, getDoc, getDocs, collection, query, where, serverTimestamp } from "firebase/firestore";
 import { db } from "./firestore";
 import { httpsCallable } from "firebase/functions";
@@ -195,10 +196,14 @@ export async function getMyAttendance(params: {
   });
   const norm = (c: string) => String(c ?? "").replace(/\s+/g, "").toUpperCase();
   const semCodes = new Map(params.subjects.map((s) => [norm(s.code), s]));
+  const canonical = (code: string, name?: string) => {
+    const hit = resolveSubject(code, name, params.subjects);
+    return hit ? norm(hit.code) : norm(code);
+  };
 
   const bySubject = new Map<string, { code: string; name: string; total: number; present: number; last: string | null; days: AttendanceDay[] }>();
   snap.forEach((d) => {
-    const key = norm(d.subjectCode);
+    const key = canonical(d.subjectCode, d.subjectName);
     const thisSem = d.semester !== undefined ? d.semester === params.semester : semCodes.has(key);
     if (!thisSem) return;
     if (d.specialization && d.specialization !== params.specialization) return;

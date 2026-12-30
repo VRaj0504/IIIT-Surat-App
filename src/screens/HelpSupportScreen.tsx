@@ -15,7 +15,7 @@ import {
   colors,
   spacing,
   radius,
-  typography,
+  typography, themed,
 } from "../theme/theme";
 import ScreenHeader from "../components/ScreenHeader";
 
@@ -125,7 +125,7 @@ export default function HelpSupportScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { flex: 1 },
   content: { padding: spacing.lg, paddingBottom: spacing.xl },
   primaryBtn: {
@@ -182,4 +182,4 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     marginTop: spacing.sm,
   },
-});
+})));

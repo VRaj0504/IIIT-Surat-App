@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { colors, spacing } from "../theme/theme";
+import { colors, spacing, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import { localIso, subscribeMyMeetings, type Meeting } from "../firebase/meetingsService";
 import MeetingCard from "../components/MeetingCard";
@@ -48,8 +48,8 @@ export default function MeetingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   content: { padding: spacing.md, paddingBottom: spacing.xl * 2 },
   section: { fontSize: 13, fontWeight: "800", color: colors.textSecondary, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: spacing.sm, marginTop: spacing.sm },
   none: { color: colors.textSecondary, fontSize: 14, marginBottom: spacing.md },
-});
+})));

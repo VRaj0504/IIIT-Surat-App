@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Modal, Pressable, Alert, Image } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, isDark } from "../../theme/theme";
+import { colors, isDark, themed, onThemeChange } from "../../theme/theme";
 import { ALLOWED_EMAIL_DOMAIN } from "../../context/AuthContext";
 
 export function AuthHero({ title, subtitle }: { title: string; subtitle: string }) {
@@ -128,10 +128,14 @@ export function ErrorBox({ message }: { message: string }) {
   );
 }
 
-const googleBg = isDark ? colors.primary : colors.ink;
-const googleFg = isDark ? colors.onPrimary : colors.onInk;
+let googleBg = isDark ? colors.primary : colors.ink;
+let googleFg = isDark ? colors.onPrimary : colors.onInk;
+onThemeChange(() => {
+  googleBg = isDark ? colors.primary : colors.ink;
+  googleFg = isDark ? colors.onPrimary : colors.onInk;
+});
 
-export const authStyles = StyleSheet.create({
+export const authStyles = themed(() => (StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
   form: { paddingHorizontal: 24, gap: 14 },
   h1: { fontSize: 24, fontWeight: "800", letterSpacing: -0.5, color: colors.textPrimary },
@@ -163,9 +167,9 @@ export const authStyles = StyleSheet.create({
   dividerLine: { flex: 1, height: 1, backgroundColor: colors.border },
   dividerText: { fontSize: 12, fontWeight: "700", color: colors.textSecondary },
   footnote: { textAlign: "center", fontSize: 13, fontWeight: "500", color: colors.textSecondary, lineHeight: 19 },
-});
+})));
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   hero: { alignItems: "center", paddingHorizontal: 28, paddingTop: 36, gap: 10 },
   heroIcon: { width: 76, height: 76, borderRadius: 22, marginBottom: 8 },
   heroTitle: { color: colors.textPrimary, fontSize: 26, fontWeight: "800", letterSpacing: -0.6, textAlign: "center" },
@@ -279,4 +283,4 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   errorText: { flex: 1, fontSize: 13, fontWeight: "600", color: colors.danger, lineHeight: 18 },
-});
+})));

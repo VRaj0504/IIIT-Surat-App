@@ -4,10 +4,10 @@ import {defineSecret} from "firebase-functions/params";
 import {getFirestore, FieldValue, Timestamp} from "firebase-admin/firestore";
 import {getStorage} from "firebase-admin/storage";
 import * as crypto from "crypto";
-import * as nodemailer from "nodemailer";
 import {sendExpoPush} from "./expoPush";
 import {semesterOn} from "./medicalLeaveTeachers";
-import {AuditRow, clean, daysBetween, fmtIso, renderBundle, renderMedicalForm} from "./medicalPdf";
+import type {AuditRow} from "./medicalPdf";
+import {clean, daysBetween, fmtIso} from "./medicalText";
 import {rateLimit} from "./rateLimit";
 import {
   LATE_LIMIT_DAYS,
@@ -208,7 +208,7 @@ async function sendMails(mails: Mail[]) {
     }
   })();
   if (!user || mails.length === 0) return;
-  const transport = nodemailer.createTransport({service: "gmail", auth: {user, pass: smtpPass.value()}});
+  const transport = (await import("nodemailer")).createTransport({service: "gmail", auth: {user, pass: smtpPass.value()}});
   await Promise.all(mails.filter((m) => m.to.length).map((m) =>
     transport.sendMail({
       from: `"IIIT Surat Medical Leave (CollegeGo)" <${user}>`,
@@ -252,7 +252,7 @@ async function rebuildForm(ref: FirebaseFirestore.DocumentReference): Promise<{b
   const snap = await ref.get();
   if (!snap.exists) return null;
   const req = snap.data() as MedicalRequest;
-  const bytes = await renderMedicalForm(req, {generatedAt: new Date()});
+  const bytes = await (await import("./medicalPdf.js")).renderMedicalForm(req, {generatedAt: new Date()});
   const hash = crypto.createHash("sha256").update(bytes.subarray(0, bytes.length)).digest("hex");
   const path = `medicalLeaves/${req.studentUid}/${ref.id}/form.pdf`;
   await saveFile(path, bytes);
@@ -286,7 +286,7 @@ async function buildBundle(ref: FirebaseFirestore.DocumentReference, formBytes: 
       console.error("[medicalRequest] attachment missing", att.path, e);
     }
   }
-  const bytes = await renderBundle(formBytes, req, audit, files, new Date());
+  const bytes = await (await import("./medicalPdf.js")).renderBundle(formBytes, req, audit, files, new Date());
   const path = `medicalLeaves/${req.studentUid}/${ref.id}/bundle.pdf`;
   await saveFile(path, bytes);
   await ref.update({bundlePath: path, bundleUpdatedAt: FieldValue.serverTimestamp()});

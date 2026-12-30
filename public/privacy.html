@@ -21,7 +21,7 @@
 <li><b>Reports and blocks:</b> if you report a post, we store the post, the reason you chose and your account, so an admin can review it. If you block someone, we store your list of blocked people so their posts stay hidden for you. Only you can see your block list.</li>
 <li><b>CollegeGo Prep website (optional):</b> if you use it, we store the practice problems you mark as solved or saved, your notes, your study plan, study groups you join, a Codeforces username if you add one, and placement questions you submit. Your name and solved count can appear on the prep leaderboard and to members of your study groups.</li>
 <li><b>Location, only when you send an SOS alert:</b> your precise location when you send the alert, updated while the alert is active, so the doctor and wardens can reach you. CollegeGo does not track your location at any other time or in the background.</li>
-<li><b>Camera and photos:</b> only when you choose to use them, for example to set a profile photo, attach a photo to a complaint, a medical leave document or a lost &amp; found post, or scan an event poster.</li>
+<li><b>Camera and photos:</b> only when you choose to use them, for example to set a profile photo, attach a photo to a complaint, or a medical leave document, or scan an event poster.</li>
 <li><b>Calendar:</b> only if you choose to add an event to your phone calendar. CollegeGo does not read your calendar.</li>
 <li><b>Device information and notification token:</b> a push notification token, device type and app version, used to deliver notifications and fix problems.</li>
 </ul>
@@ -44,10 +44,11 @@
 
 <h2>4. Service providers</h2>
 <p>CollegeGo runs on Google Firebase (authentication, database, file storage, cloud functions and hosting) and sends push notifications through the Expo notification service and Google/Apple push systems. These providers process data on our behalf to run the app. Data is transmitted over encrypted connections.</p>
+<p><b>AI processing:</b> some features use Google's Gemini AI service through our servers, for example to work out how a teacher's attendance or marks sheet is laid out, and to power the placement-prep assistant. Only the content needed for that feature is sent to Google for processing.</p>
 
 <h2>5. Retention and deletion</h2>
 <ul>
-<li>You can delete your account in the app: <b>Profile &gt; Privacy &amp; account &gt; Delete account</b>. This deletes your profile and photo, complaints, counselling requests, SOS alerts, lost &amp; found posts, reports you filed, your block list, and all your CollegeGo Prep data. Placement questions you shared stay for other students, without your name.</li>
+<li>You can delete your account in the app: <b>Profile &gt; Privacy &amp; account &gt; Delete account</b>. This deletes your profile and photo, complaints, counselling requests, SOS alerts, reports you filed, your block list, and all your CollegeGo Prep data. Placement questions you shared stay for other students, without your name.</li>
 <li>Academic records belong to the college and are kept after account deletion: marks, grades and CGPA, attendance, leave and medical leave records (with their documents), event excusals and exam registrations. They are linked to your enrollment number and appear again if you sign up later with the same institute email.</li>
 <li>Some items are removed automatically after a short time, for example resolved doubts.</li>
 <li>If you cannot use the app, see <a href="/delete-account.html">how to request deletion</a>.</li>

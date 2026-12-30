@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, radius, spacing } from "../theme/theme";
+import { colors, radius, spacing, themed } from "../theme/theme";
 import { acknowledgeMeeting, localIso, meetingWhen, type Meeting } from "../firebase/meetingsService";
 
 function meetingEnded(m: Meeting): boolean {
@@ -116,7 +116,7 @@ export default function MeetingCard({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
@@ -144,4 +144,4 @@ const styles = StyleSheet.create({
   ackDone: { backgroundColor: colors.successBg },
   ackText: { color: colors.onPrimary, fontWeight: "800", fontSize: 14 },
   err: { color: colors.dangerText, fontSize: 12.5, fontWeight: "600" },
-});
+})));

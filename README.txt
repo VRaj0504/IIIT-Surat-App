@@ -10,5 +10,5 @@ iiit-surat-app: drop-in fixes (9 files)
 
 Files: App.tsx, app.json, firestore.rules, storage.rules,
 src/context/AuthContext.tsx,
-functions/src/{extractPosterInfo,extractTimetableInfo,ingestFacultyEmail,sendClassReminderPush}.ts
+functions/src/{extractPosterInfo,extractTimetableInfo,sendClassReminderPush}.ts
 No secrets (.env, serviceAccountKey.json) are included.

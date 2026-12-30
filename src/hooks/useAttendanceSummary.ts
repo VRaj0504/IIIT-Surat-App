@@ -19,7 +19,7 @@ export function useAttendanceSummary(profile: UserProfile | null, enabled: boole
 
   useEffect(() => {
     if (!ready) return;
-    const unsub = subscribeToCurriculum(profile!.branch!, semester!, setSubjects);
+    const unsub = subscribeToCurriculum(profile!.branch!, semester!, setSubjects, profile!.admissionYear);
     const t = setTimeout(() => setSubjects((s) => s ?? []), 6000);
     return () => {
       unsub();

@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from "react";
 import { Image, PanResponder, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors } from "../../theme/theme";
+import { colors, themed } from "../../theme/theme";
 import { SignatureVector } from "../../firebase/medicalService";
 
 const INK = "#1E2A78";
@@ -114,7 +114,7 @@ export default function SignaturePad({
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => (StyleSheet.create({
   pad: { borderWidth: 1.5, borderColor: colors.border, borderRadius: 14, backgroundColor: "#FBFCFF", overflow: "hidden" },
   baseline: { position: "absolute", left: 18, right: 18, bottom: 34, height: 1, backgroundColor: "#C9D2E3" },
   hint: { position: "absolute", left: 0, right: 0, bottom: 12, textAlign: "center", fontSize: 12, color: colors.textSecondary },
@@ -122,4 +122,4 @@ const s = StyleSheet.create({
   small: { fontSize: 11, color: colors.textSecondary, flex: 1 },
   clear: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, paddingVertical: 6 },
   clearText: { fontSize: 13, fontWeight: "700", color: colors.primary },
-});
+})));

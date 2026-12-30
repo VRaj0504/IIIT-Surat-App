@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing } from "../theme/theme";
+import { colors, spacing, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import { getCurrentSemester } from "../utils/academicInfo";
 import { subscribeToCurriculum, CurriculumSubject } from "../firebase/curriculumService";
@@ -45,7 +45,7 @@ function Planner() {
 
   useEffect(() => {
     if (!ready) return;
-    const unsub = subscribeToCurriculum(profile!.branch!, semester!, setSubjects);
+    const unsub = subscribeToCurriculum(profile!.branch!, semester!, setSubjects, profile!.admissionYear);
     const t = setTimeout(() => setSubjects((s) => s ?? []), 6000);
     return () => {
       unsub();
@@ -222,7 +222,7 @@ export default function LeavePlannerScreen() {
   return <Planner />;
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
   content: { padding: 18, paddingBottom: spacing.xl * 2, gap: 12, maxWidth: 720, width: "100%", alignSelf: "center" },
   center: { alignItems: "center", justifyContent: "center", padding: 24 },
@@ -249,4 +249,4 @@ const styles = StyleSheet.create({
   footnote: { fontSize: 12, fontWeight: "500", color: colors.textSecondary, lineHeight: 18, paddingHorizontal: 4 },
   emptyTitle: { fontSize: 16, fontWeight: "800", color: colors.textPrimary, textAlign: "center" },
   emptySub: { fontSize: 13, fontWeight: "500", color: colors.textSecondary, textAlign: "center", marginTop: 6, lineHeight: 19 },
-});
+})));

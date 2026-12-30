@@ -4,7 +4,7 @@ import HomeMeetings from "../HomeMeetings";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Svg, { Circle } from "react-native-svg";
 import { useNavigation } from "@react-navigation/native";
-import { colors } from "../../theme/theme";
+import { colors, themed } from "../../theme/theme";
 import { useAuth } from "../../context/AuthContext";
 import { getCurrentSemester } from "../../utils/academicInfo";
 import {
@@ -706,7 +706,7 @@ export default function DesktopHome() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => (StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: 16, paddingTop: 28, paddingBottom: 48 },
   wrap: { width: "100%", maxWidth: 1180, alignSelf: "center", gap: 18 },
@@ -787,4 +787,4 @@ const s = StyleSheet.create({
   noticeTitle: { fontSize: 14, fontWeight: "600", color: colors.textPrimary },
   steps: { flexDirection: "row", gap: 6 },
   step: { flex: 1, height: 8, borderRadius: 999, backgroundColor: colors.surfaceAlt },
-});
+})));

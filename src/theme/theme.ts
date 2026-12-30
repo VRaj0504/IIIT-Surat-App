@@ -175,6 +175,76 @@ applyTheme('system');
 
 const isPref = (v: unknown): v is ThemePreference => v === 'system' || v === 'light' || v === 'dark';
 
+let themeVersion = 0;
+const moduleUpdaters = new Set<() => void>();
+const subscribers = new Set<() => void>();
+const beforeChange = new Set<() => void>();
+
+export function onThemeChange(fn: () => void) {
+  moduleUpdaters.add(fn);
+}
+
+export function onBeforeThemeChange(fn: () => void): () => void {
+  beforeChange.add(fn);
+  return () => {
+    beforeChange.delete(fn);
+  };
+}
+
+export function subscribeTheme(fn: () => void): () => void {
+  subscribers.add(fn);
+  return () => {
+    subscribers.delete(fn);
+  };
+}
+
+export const getThemeVersion = () => themeVersion;
+
+export function setTheme(pref: ThemePreference) {
+  const wasDark = isDark;
+  const wasPref = themePreference;
+  beforeChange.forEach((f) => f());
+  applyTheme(pref);
+  if (wasDark === isDark && wasPref === pref) return;
+  themeVersion++;
+  moduleUpdaters.forEach((f) => f());
+  if (Platform.OS === 'web') {
+    try {
+      document.documentElement.style.backgroundColor = colors.background;
+      document.body.style.backgroundColor = colors.background;
+    } catch {}
+  } else {
+    try {
+      require('expo-system-ui').setBackgroundColorAsync(colors.background);
+    } catch {}
+  }
+  subscribers.forEach((f) => f());
+}
+
+export function themed<T extends object>(make: () => T): T {
+  let at = -1;
+  let cur = make();
+  at = themeVersion;
+  const now = (): T => {
+    if (at !== themeVersion) {
+      cur = make();
+      at = themeVersion;
+    }
+    return cur;
+  };
+  const target = (Array.isArray(cur) ? [] : {}) as T;
+  return new Proxy(target, {
+    get: (_t, p) => Reflect.get(now(), p),
+    has: (_t, p) => Reflect.has(now(), p),
+    ownKeys: () => Reflect.ownKeys(now()),
+    getOwnPropertyDescriptor: (_t, p) => {
+      const d = Reflect.getOwnPropertyDescriptor(now(), p);
+      if (d && p !== 'length') d.configurable = true;
+      return d;
+    },
+  });
+}
+
 export async function loadThemePreference() {
   try {
     const v = Platform.OS === 'web' ? globalThis.localStorage?.getItem(THEME_KEY) : await AsyncStorage.getItem(THEME_KEY);
@@ -185,30 +255,6 @@ export async function loadThemePreference() {
 export function paletteFor(pref: ThemePreference): Palette {
   const dk = pref === 'dark' || (pref === 'system' && Appearance.getColorScheme() === 'dark');
   return dk ? dark : light;
-}
-
-const RESTART_KEY = 'cg-theme-restart';
-
-export async function markThemeRestart() {
-  try {
-    if (Platform.OS === 'web') globalThis.sessionStorage?.setItem(RESTART_KEY, '1');
-    else await AsyncStorage.setItem(RESTART_KEY, '1');
-  } catch {}
-}
-
-export async function consumeThemeRestart(): Promise<boolean> {
-  try {
-    if (Platform.OS === 'web') {
-      const v = globalThis.sessionStorage?.getItem(RESTART_KEY);
-      globalThis.sessionStorage?.removeItem(RESTART_KEY);
-      return v === '1';
-    }
-    const v = await AsyncStorage.getItem(RESTART_KEY);
-    if (v) await AsyncStorage.removeItem(RESTART_KEY);
-    return v === '1';
-  } catch {
-    return false;
-  }
 }
 
 export async function saveThemePreference(pref: ThemePreference) {

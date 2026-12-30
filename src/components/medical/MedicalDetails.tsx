@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, radius, spacing } from "../../theme/theme";
+import { colors, radius, spacing, themed } from "../../theme/theme";
 import { Timeline, TimelineStep, dateRange } from "../ui";
 import { openSafeUrl } from "../../utils/safeLink";
 import {
@@ -213,7 +213,7 @@ export function History({ leaveId }: { leaveId: string }) {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => (StyleSheet.create({
   pill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   pillText: { fontSize: 12, fontWeight: "800" },
   flags: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: spacing.sm },
@@ -235,4 +235,4 @@ const s = StyleSheet.create({
   evBy: { fontWeight: "500", color: colors.textSecondary },
   evAt: { fontSize: 11, color: colors.textSecondary },
   evNote: { fontSize: 12, color: colors.textPrimary, fontStyle: "italic", marginTop: 2 },
-});
+})));

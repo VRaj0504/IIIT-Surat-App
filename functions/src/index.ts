@@ -7,9 +7,7 @@ import "./inboxCapture";
 export {sendAnnouncementPush} from "./sendAnnouncementPush";
 export {extractPosterInfo} from "./extractPosterInfo";
 export {extractTimetableInfo} from "./extractTimetableInfo";
-export {ingestFacultyEmail} from "./ingestFacultyEmail";
 export {sendClassReminderPush} from "./sendClassReminderPush";
-export {sendInboxImportPush} from "./sendInboxImportPush";
 
 export {sendNoticePush} from "./sendNoticePush";
 export {sendResourcePush} from "./sendResourcePush";
@@ -34,13 +32,11 @@ export {sendMarksPush} from "./sendMarksPush";
 export {sendExamEventPush, sendExamEventUpdatePush} from "./sendExamEventPush";
 export {sendHolidayPush} from "./sendHolidayPush";
 export {sendQuizPush} from "./sendQuizPush";
-export {extractExamSchedule} from "./extractExamSchedule";
 
 export {sendDayStatusPush} from "./sendDayStatusPush";
 
 export {syncRoleClaim} from "./syncRoleClaim";
 export {syncRosterToUser} from "./syncRosterToUser";
-export {backfillRoleClaims} from "./backfillRoleClaims";
 
 export {sendCounsellingRequestPush} from "./sendCounsellingRequestPush";
 
@@ -70,3 +66,4 @@ export {prepSeen, prepStats, prepPeople} from "./prepStats";
 export {adminOps} from "./adminOps";
 export {clubFindStudent, sendClubMemberPush} from "./clubMembers";
 export {clubFormSave, clubFormSubmit, clubFormWithdraw, clubFormSetStatus} from "./clubForms";
+export {passKey, passScan} from "./passes";

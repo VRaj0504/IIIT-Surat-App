@@ -14,7 +14,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../../firebase/firestore";
-import { colors } from "../../theme/theme";
+import { colors, themed } from "../../theme/theme";
 import { useAuth, Role } from "../../context/AuthContext";
 import { ErrorBox, authStyles as s } from "./authUi";
 import { KeyboardAwareScrollView } from "../../components/KeyboardAware";
@@ -228,7 +228,7 @@ export default function CompleteProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   stepOn: { width: 28, height: 6, borderRadius: 3, backgroundColor: colors.primary },
   stepText: { fontSize: 12, fontWeight: "700", color: colors.textSecondary, marginLeft: 6 },
@@ -272,4 +272,4 @@ const styles = StyleSheet.create({
   matchKey: { fontSize: 11, fontWeight: "700", color: colors.textSecondary },
   matchVal: { fontSize: 15, fontWeight: "800", color: colors.textPrimary },
   matchNote: { fontSize: 12, fontWeight: "600", color: colors.successFg },
-});
+})));

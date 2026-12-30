@@ -8,12 +8,14 @@ export type CurriculumSubject = {
   name: string;
 
   credits?: number;
+  elective?: string;
 };
 
 export function subscribeToCurriculum(
   branch: string,
   semester: number,
-  onUpdate: (subjects: CurriculumSubject[]) => void
+  onUpdate: (subjects: CurriculumSubject[]) => void,
+  admissionYear?: number | null
 ): () => void {
   const q = query(
     collection(db, 'curriculum'),
@@ -21,11 +23,12 @@ export function subscribeToCurriculum(
     where('semester', '==', semester)
   );
 
-  return persisted(`curr2:${branch}:${semester}`, (onUpdate, fail) => onSnapshot(q, (snapshot) => {
-    const subjects: CurriculumSubject[] = pickScheme(snapshot.docs.map((d) => d.data()), semester).map((data) => ({
+  return persisted(`curr3:${branch}:${semester}:${admissionYear ?? ''}`, (onUpdate, fail) => onSnapshot(q, (snapshot) => {
+    const subjects: CurriculumSubject[] = pickScheme(snapshot.docs.map((d) => d.data()), semester, admissionYear).map((data) => ({
       code: data.code,
       name: data.name,
       credits: data.credits,
+      ...(data.elective ? { elective: String(data.elective) } : {}),
     }));
     onUpdate(subjects);
   }, () => fail([])), onUpdate);

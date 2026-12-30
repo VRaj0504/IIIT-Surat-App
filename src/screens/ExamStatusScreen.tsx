@@ -13,7 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing, radius, typography } from "../theme/theme";
+import { colors, spacing, radius, typography, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import ScreenHeader from "../components/ScreenHeader";
 import LoadingSpinner from "../components/LoadingSpinner";
@@ -33,18 +33,18 @@ import {
 } from "../firebase/examService";
 import { evaluateStudent, Backlog, ExamAlert, GRADE_LABELS, Standing } from "../utils/examRules";
 
-const STANDING: Record<Standing, { label: string; sub: string; bg: string; fg: string; icon: keyof typeof Ionicons.glyphMap }> = {
+const STANDING: Record<Standing, { label: string; sub: string; bg: string; fg: string; icon: keyof typeof Ionicons.glyphMap }> = themed(() => ({
   "no-results": { label: "No results yet", sub: "Your grades will appear here once they are entered.", bg: colors.surfaceAlt, fg: colors.textPrimary, icon: "time-outline" },
   clear: { label: "All clear", sub: "No backlogs. Keep it up!", bg: colors.successBg, fg: colors.successFg, icon: "checkmark-circle" },
   backlogs: { label: "Backlogs to clear", sub: "Clear them in the next supplementary exam or by repeating the course.", bg: colors.tile.yellow.bg, fg: colors.tile.yellow.fg, icon: "alert-circle" },
   "at-risk": { label: "Action needed", sub: "Read the warnings below and talk to your HOD or the exam office.", bg: colors.dangerBg, fg: colors.danger, icon: "warning" },
-};
+}));
 
-const ALERT_TONE: Record<ExamAlert["level"], { bg: string; fg: string; icon: keyof typeof Ionicons.glyphMap }> = {
+const ALERT_TONE: Record<ExamAlert["level"], { bg: string; fg: string; icon: keyof typeof Ionicons.glyphMap }> = themed(() => ({
   high: { bg: colors.dangerBg, fg: colors.danger, icon: "warning-outline" },
   medium: { bg: colors.tile.yellow.bg, fg: colors.tile.yellow.fg, icon: "alert-circle-outline" },
   info: { bg: colors.tile.blue.bg, fg: colors.tile.blue.fg, icon: "information-circle-outline" },
-};
+}));
 
 function formatDeadline(event: ExamEvent): string | null {
   if (!event.deadline) return null;
@@ -107,7 +107,7 @@ export default function ExamStatusScreen() {
 
   useEffect(() => {
     if (!profile?.branch || !status) return;
-    return subscribeToCurriculum(profile.branch, Math.min(status.currentSemester, 8), setCurriculum);
+    return subscribeToCurriculum(profile.branch, Math.min(status.currentSemester, 8), setCurriculum, profile.admissionYear);
   }, [profile?.branch, status?.currentSemester]);
 
   const myEvents = useMemo(
@@ -422,7 +422,7 @@ export default function ExamStatusScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { flex: 1, paddingHorizontal: spacing.md, paddingTop: spacing.sm },
   content: { paddingBottom: spacing.xl * 2 },
   hero: { borderRadius: radius.lg, padding: spacing.md, marginTop: spacing.md },
@@ -477,4 +477,4 @@ const styles = StyleSheet.create({
   choiceName: { ...typography.body, color: colors.textPrimary },
   choiceMeta: { ...typography.caption, color: colors.textSecondary },
   modalActions: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.md },
-});
+})));

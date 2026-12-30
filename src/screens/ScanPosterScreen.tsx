@@ -18,7 +18,7 @@ import * as ImagePicker from "expo-image-picker";
 import * as Calendar from "expo-calendar";
 import { downloadIcs } from "../utils/icsDownload";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing, radius, typography, clayShadowSoft } from "../theme/theme";
+import { colors, spacing, radius, typography, clayShadowSoft, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import { scanPoster } from "../firebase/posterScanService";
 import { KeyboardAwareScrollView } from "../components/KeyboardAware";
@@ -251,7 +251,7 @@ const writable = calendars.find(
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { flex: 1 },
   content: { padding: spacing.md, paddingBottom: spacing.xl * 2 },
   header: { ...typography.h2, color: colors.textPrimary },
@@ -297,4 +297,4 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   rawTextContent: { ...typography.caption, color: colors.textSecondary, lineHeight: 20 },
-});
+})));

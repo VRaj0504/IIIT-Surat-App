@@ -12,7 +12,7 @@ import Animated, {
   cancelAnimation,
   type SharedValue,
 } from "react-native-reanimated";
-import { colors } from "../theme/theme";
+import { colors, themed } from "../theme/theme";
 
 type Props = {
   style?: StyleProp<ViewStyle>;
@@ -119,7 +119,7 @@ export default function LoadingSpinner({ style, size, variant = "brand", label, 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   center: { alignItems: "center", justifyContent: "center" },
   row: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 7 },
   tileShadow: { shadowColor: BRAND.indigo, shadowOpacity: 0.28, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 5, backgroundColor: BRAND.indigo },
@@ -127,4 +127,4 @@ const styles = StyleSheet.create({
   dot: { backgroundColor: BRAND.mint },
   label: { marginTop: 12, fontSize: 13, fontWeight: "600", color: colors.textSecondary, letterSpacing: 0.2 },
   labelLg: { marginTop: 16, fontSize: 14 },
-});
+})));

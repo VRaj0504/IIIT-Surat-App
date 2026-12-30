@@ -1,7 +1,6 @@
 import {onDocumentCreated} from "firebase-functions/v2/firestore";
 import {defineSecret} from "firebase-functions/params";
 import {logger} from "firebase-functions/v2";
-import * as nodemailer from "nodemailer";
 import {rateLimit} from "./rateLimit";
 
 const smtpUser = defineSecret("SMTP_USER");
@@ -37,7 +36,7 @@ export const notifyContentReport = onDocumentCreated(
     }
     const reason = REASONS[r.reason] ?? r.reason;
     const what = r.kind === "event" ? "Club event" : "Notice";
-    const transport = nodemailer.createTransport({service: "gmail", auth: {user: smtpUser.value(), pass: smtpPass.value()}});
+    const transport = (await import("nodemailer")).createTransport({service: "gmail", auth: {user: smtpUser.value(), pass: smtpPass.value()}});
     await transport.sendMail({
       from: `"CollegeGo" <${smtpUser.value()}>`,
       to: MODERATOR_EMAIL,

@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Modal, Pressable 
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing, radius, typography, clayShadowSoft } from "../theme/theme";
+import { colors, spacing, radius, typography, clayShadowSoft, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import { getCurrentSemester } from "../utils/academicInfo";
 import { subscribeToCurriculum, CurriculumSubject } from "../firebase/curriculumService";
@@ -23,8 +23,11 @@ export default function CurriculumScreen() {
 
   useEffect(() => {
     setSubjects(null);
-    return subscribeToCurriculum(branch, semester, (list) =>
-      setSubjects([...list].sort((a, b) => a.code.localeCompare(b.code))),
+    return subscribeToCurriculum(
+      branch,
+      semester,
+      (list) => setSubjects([...list].sort((a, b) => a.code.localeCompare(b.code))),
+      profile?.admissionYear,
     );
   }, [branch, semester]);
 
@@ -125,7 +128,7 @@ export default function CurriculumScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { flex: 1, paddingHorizontal: spacing.md, paddingTop: spacing.sm },
   header: { ...typography.h2, color: colors.textPrimary },
   subtitle: { ...typography.caption, color: colors.textSecondary, marginTop: 2, marginBottom: spacing.md },
@@ -185,4 +188,4 @@ const styles = StyleSheet.create({
   },
   optionText: { ...typography.body, color: colors.textPrimary },
   optionSelected: { color: colors.primary, fontWeight: "800" },
-});
+})));

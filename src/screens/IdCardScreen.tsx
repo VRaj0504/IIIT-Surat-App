@@ -1,9 +1,9 @@
 import React from "react";
 import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import QRCode from "react-native-qrcode-svg";
-import { colors, radius, spacing } from "../theme/theme";
+import { colors, radius, spacing, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
+import PassQr from "../components/PassQr";
 import { getCurrentSemester } from "../utils/academicInfo";
 
 function Field({ label, value, wide }: { label: string; value?: string | number | null; wide?: boolean }) {
@@ -16,7 +16,7 @@ function Field({ label, value, wide }: { label: string; value?: string | number 
   );
 }
 
-/** A student's digital ID: who they are, plus a QR of their registration number that staff can scan. */
+/** A student's digital ID: who they are, plus a changing QR that staff can check with the scanner. */
 export default function IdCardScreen() {
   const { profile } = useAuth();
   const regNo = profile?.enrollmentNumber ?? "";
@@ -55,7 +55,7 @@ export default function IdCardScreen() {
           {!!regNo && (
             <View style={styles.qrWrap}>
               <View style={styles.qrBox}>
-                <QRCode value={regNo} size={170} color="#0E1A33" backgroundColor="#FFFFFF" />
+                {!!profile && <PassQr uid={profile.uid} size={170} />}
               </View>
               <Text style={styles.hint}>Show this code when staff ask for your ID.</Text>
             </View>
@@ -66,7 +66,7 @@ export default function IdCardScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
   scroll: { padding: spacing.md, alignItems: "center" },
   card: {
@@ -93,4 +93,4 @@ const styles = StyleSheet.create({
   qrWrap: { alignItems: "center", padding: spacing.lg },
   qrBox: { backgroundColor: "#FFFFFF", padding: 12, borderRadius: radius.md },
   hint: { fontSize: 13, color: colors.textSecondary, marginTop: 12, textAlign: "center" },
-});
+})));

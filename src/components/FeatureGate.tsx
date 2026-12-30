@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { colors, spacing } from '../theme/theme';
+import { colors, spacing, themed } from '../theme/theme';
 import { routeOff, useLiveFeatures } from '../firebase/liveConfig';
 
 export default function FeatureGate({ route, children }: { route: string; children: React.ReactNode }) {
@@ -18,9 +18,9 @@ export default function FeatureGate({ route, children }: { route: string; childr
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   wrap: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl, backgroundColor: colors.background },
   icon: { width: 64, height: 64, borderRadius: 20, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
   title: { fontSize: 18, fontWeight: '800', color: colors.textPrimary, marginBottom: 6 },
   body: { fontSize: 14, lineHeight: 20, color: colors.textSecondary, textAlign: 'center', maxWidth: 320 },
-});
+})));

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, ActivityIndicator, Text, TouchableOpacity, Platform } from 'react-native';
+import { View, ActivityIndicator, Text, TouchableOpacity, Platform, Appearance } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer, createNavigationContainerRef, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -7,8 +7,9 @@ import RootNavigator from './src/navigation/RootNavigator';
 import AuthNavigator from './src/navigation/AuthNavigator';
 import CompleteProfileScreen from './src/screens/auth/CompleteProfileScreen';
 import VerifyEmailScreen from './src/screens/auth/VerifyEmailScreen';
+import PublicPrepScreen from "./src/screens/public/PublicPrepScreen";
 import { AuthProvider, useAuth } from './src/context/AuthContext';
-import { colors, isDark, consumeThemeRestart } from './src/theme/theme';
+import { colors, isDark, themePreference, setTheme, subscribeTheme, getThemeVersion, onBeforeThemeChange } from './src/theme/theme';
 import WebShell from './src/components/WebShell';
 import { linking, formatDocumentTitle } from './src/navigation/linking';
 import LoadingSpinner from "./src/components/LoadingSpinner";
@@ -38,12 +39,7 @@ setTimeout(hideSplash, 4000);
 
 const navigationRef = createNavigationContainerRef<any>();
 
-let backToProfile = false;
-consumeThemeRestart().then((v) => {
-  backToProfile = v;
-});
-
-const navTheme = {
+const navThemeNow = () => ({
   ...(isDark ? DarkTheme : DefaultTheme),
   colors: {
     ...(isDark ? DarkTheme : DefaultTheme).colors,
@@ -54,15 +50,15 @@ const navTheme = {
     border: colors.border,
     notification: colors.danger,
   },
-};
+});
 
 function Gate() {
-  const { user, profile, initializing, profileLoading, profileLoadFailed, retryProfileLoad, logOut, needsEmailVerification } = useAuth();
+  const { user, profile, initializing, profileLoading, profileLoadFailed, retryProfileLoad, logOut, needsEmailVerification, isPublicAccount } = useAuth();
 
   const booting = initializing || (user && profileLoading);
 
   React.useEffect(() => {
-    if (!initializing) setTimeout(hideSplash, backToProfile ? 300 : 0);
+    if (!initializing) hideSplash();
   }, [initializing]);
 
   if (booting) {
@@ -102,23 +98,32 @@ function Gate() {
     );
   }
 
+  if (isPublicAccount) return <PublicPrepScreen />;
   if (!profile && needsEmailVerification) return <VerifyEmailScreen />;
   if (!profile) return <CompleteProfileScreen />;
   return <RootNavigator/>;
 }
 
 export default function App() {
+  const themeVersion = React.useSyncExternalStore(subscribeTheme, getThemeVersion, getThemeVersion);
+  const savedNav = React.useRef<any>(undefined);
+  React.useEffect(
+    () =>
+      onBeforeThemeChange(() => {
+        savedNav.current = navigationRef.isReady() ? navigationRef.getRootState() : undefined;
+      }),
+    [],
+  );
+  React.useEffect(() => {
+    const sub = Appearance.addChangeListener(() => {
+      if (themePreference === 'system') setTheme('system');
+    });
+    return () => sub.remove();
+  }, []);
   const [currentRoute, setCurrentRoute] = React.useState<string | undefined>(undefined);
   const lastTracked = React.useRef<string | undefined>(undefined);
   const syncRoute = () => {
     const name = navigationRef.getCurrentRoute()?.name;
-    if (backToProfile && name && Platform.OS !== 'web' && navigationRef.getRootState()?.routeNames?.includes('Tabs')) {
-      backToProfile = false;
-      if (name !== 'Profile') {
-        navigationRef.navigate('Tabs', { screen: 'Profile' });
-        return;
-      }
-    }
     setCurrentRoute(name);
     setErrorScreen(name);
     if (name !== lastTracked.current) {
@@ -148,11 +153,12 @@ export default function App() {
 
   return (
     <AuthProvider>
-      <SafeAreaProvider>
+      <SafeAreaProvider key={themeVersion}>
         <WebShell navigationRef={navigationRef} currentRoute={currentRoute}>
           <NavigationContainer
             ref={navigationRef}
-            theme={navTheme}
+            theme={navThemeNow()}
+            initialState={themeVersion > 0 ? savedNav.current : undefined}
             linking={linking}
             documentTitle={{ formatter: formatDocumentTitle }}
             onReady={syncRoute}

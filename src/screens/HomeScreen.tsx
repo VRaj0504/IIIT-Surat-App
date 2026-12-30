@@ -6,7 +6,7 @@ import { Portal } from '../components/Portal';
 import Animated, { SlideInDown, SlideOutDown, FadeIn, FadeOut } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing, radius, typography, isDark } from '../theme/theme';
+import { colors, spacing, radius, typography, isDark, themed } from '../theme/theme';
 import { isInCabin, cabinSince } from '../utils/cabin';
 import TapCard from '../components/TapCard';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -109,7 +109,7 @@ const facultySections: Section[] = [
   {
     title: 'Mess Counter',
     tiles: [
-      { label: 'Scan Thali Pass', icon: 'scan-circle-outline', route: 'ScanThaliPass', badge: 'green' },
+      { label: 'Scan Pass', icon: 'scan-circle-outline', route: 'ScanThaliPass', badge: 'green' },
     ],
   },
   {
@@ -413,7 +413,13 @@ function MobileHome() {
 
   const [openSection, setOpenSection] = useState<Section | null>(null);
 
-  const exploreSections = useMemo(() => [...sections].sort((a, b) => b.tiles.length - a.tiles.length), [sections]);
+  const exploreSections = useMemo(() => {
+    const onTop = new Set<string>([bento.big.route, ...bento.small.map((t) => t.route), ...bento.chips.map((c) => c.route), ...(isFaculty ? quick.map((c) => c.route) : [])]);
+    return sections
+      .map((sec) => ({ ...sec, tiles: sec.tiles.filter((t) => !onTop.has(t.route)) }))
+      .filter((sec) => sec.tiles.length > 0)
+      .sort((a, b) => b.tiles.length - a.tiles.length);
+  }, [sections, bento, quick, isFaculty]);
 
   useFocusEffect(
     React.useCallback(() => () => setOpenSection(null), []),
@@ -564,6 +570,20 @@ function MobileHome() {
                     </Text>
                   </View>
                 )}
+                {later.length > 0 && (
+                  <View style={styles.nextLater}>
+                    {later.map((s, i) => (
+                      <View key={`${s.id}-${i}`} style={styles.nextLaterRow}>
+                        <Text style={styles.nextLaterTime}>{to12h(s.startTime)}</Text>
+                        <Text style={styles.nextLaterText} numberOfLines={1}>
+                          {s.subjectName || s.subjectCode}
+                          {s.group ? ` · ${s.group}` : ''}
+                          {s.room ? ` · ${s.room}` : ''}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                )}
               </>
             ) : (
               <>
@@ -682,32 +702,6 @@ function MobileHome() {
             ))}
           </View>
 
-          {!dayStatus && later.length > 0 && (
-            <View style={styles.card}>
-              <View style={styles.cardHeader}>
-                <Text style={styles.cardTitle}>Later today</Text>
-                <TouchableOpacity onPress={goTimetable} hitSlop={8}>
-                  <Text style={styles.link}>Full timetable</Text>
-                </TouchableOpacity>
-              </View>
-              {later.map((s, i) => (
-                <View key={`${s.id}-${i}`} style={styles.laterRow}>
-                  <Text style={styles.laterTime}>{to12h(s.startTime)}</Text>
-                  <View style={[styles.laterBar, i === 0 && { backgroundColor: colors.tile.blue.fg }]} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.laterTitle} numberOfLines={1}>
-                      {s.subjectName || s.subjectCode}
-                      {s.group ? ` · ${s.group}` : ''}
-                    </Text>
-                    <Text style={styles.laterMeta} numberOfLines={1}>
-                      {[s.room, slotWho(s)].filter(Boolean).join(' · ')}
-                    </Text>
-                  </View>
-                </View>
-              ))}
-            </View>
-          )}
-
           <Text style={styles.exploreTitle}>Explore</Text>
           <View style={styles.catGrid}>
             {exploreSections.map((section, i) => {
@@ -825,7 +819,7 @@ function CategorySheet({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.page },
   container: { flex: 1 },
   scrollContent: { paddingHorizontal: 18, paddingTop: spacing.md, paddingBottom: 110, gap: 12 },
@@ -920,6 +914,10 @@ const styles = StyleSheet.create({
   nextTitle: { fontSize: 26, fontWeight: '800', letterSpacing: -0.6, lineHeight: 31, color: colors.textPrimary, marginTop: 14 },
   nextSub: { fontSize: 14, fontWeight: '600', color: colors.textSecondary },
   nextProgressRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 },
+  nextLater: { marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.tile.blue.fg + '22', gap: 6 },
+  nextLaterRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  nextLaterTime: { width: 40, fontSize: 13, fontWeight: '800', color: colors.tile.blue.fg },
+  nextLaterText: { flex: 1, fontSize: 13.5, fontWeight: '600', color: colors.textPrimary },
   nextTrack: { flex: 1, height: 6, borderRadius: 3, backgroundColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(29,63,168,0.15)', overflow: 'hidden' },
   nextFill: { height: 6, borderRadius: 3, backgroundColor: colors.tile.blue.fg },
   nextMeta: { fontSize: 12, fontWeight: '800', color: colors.tile.blue.fg },
@@ -1007,4 +1005,4 @@ const styles = StyleSheet.create({
   sheetGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   sheetItem: { width: '31%', minHeight: 100, borderRadius: 20, padding: 14, justifyContent: 'space-between', gap: 10 },
   sheetItemText: { fontSize: 13, fontWeight: '800', lineHeight: 17 },
-});
+})));

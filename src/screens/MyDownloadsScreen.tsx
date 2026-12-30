@@ -20,7 +20,7 @@ import * as Sharing from "expo-sharing";
 import { useFocusEffect } from "@react-navigation/native";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { colors, spacing, radius, typography } from "../theme/theme";
+import { colors, spacing, radius, typography, themed } from "../theme/theme";
 import type { RootStackParamList } from "../navigation/types";
 import ScreenHeader from "../components/ScreenHeader";
 import { guessMimeType, isPreviewableInWebView } from "../utils/fileType";
@@ -224,7 +224,7 @@ export default function MyDownloadsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { flex: 1, paddingHorizontal: spacing.md },
   list: { paddingBottom: spacing.xl },
   emptyText: {
@@ -248,4 +248,4 @@ const styles = StyleSheet.create({
   rowInfo: { flex: 1 },
   rowName: { ...typography.body, color: colors.textPrimary, fontWeight: "600" },
   rowMeta: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },
-});
+})));

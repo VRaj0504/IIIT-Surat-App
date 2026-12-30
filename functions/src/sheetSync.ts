@@ -9,6 +9,7 @@ import {
 } from "./sheetParse";
 import {geminiJson} from "./gemini";
 import {useDailyQuota} from "./quota";
+import {checkSubject} from "./curriculumScheme";
 
 const REGION = "asia-south1";
 const OPTS = {region: REGION, timeoutSeconds: 120, memory: "512MiB" as const, maxInstances: 5};
@@ -349,6 +350,7 @@ async function syncLink(id: string, link: Link): Promise<{summary: string; warni
 async function runAndRecord(id: string, link: Link) {
   const ref = db().collection("sheetLinks").doc(id);
   try {
+    await guardSubject(link);
     const r = await syncLink(id, link);
     await ref.update({lastSyncAt: FieldValue.serverTimestamp(), lastStatus: "ok", lastMessage: r.summary, warnings: r.warnings});
     return r;
@@ -383,12 +385,18 @@ function confOf(d: any, me: {uid: string; name: string}): Conf {
   };
 }
 
+async function guardSubject(conf: Pick<Link, "admissionYear" | "semester" | "targets" | "subjectCode" | "subjectName">) {
+  const wrong = await checkSubject({admissionYear: conf.admissionYear, semester: conf.semester, branches: conf.targets.map((t) => t.branch), code: conf.subjectCode, name: conf.subjectName});
+  if (wrong) throw new HttpsError("invalid-argument", wrong);
+}
+
 export const sheetLinkSave = onCall(OPTS, async (req) => {
   const me = await staff(req);
   const d = req.data ?? {};
   const spreadsheetId = sheetIdOf(String(d.url ?? ""));
   if (!spreadsheetId) throw new HttpsError("invalid-argument", "That doesn't look like a Google Sheets link.");
   const conf = confOf(d, me);
+  await guardSubject(conf);
   const link: Link = {
     ...conf, url: String(d.url).slice(0, 400), spreadsheetId, tab: String(d.tab ?? "").slice(0, 100),
     rollCol: conf.settings.idCol != null ? colLetter(conf.settings.idCol) : "",
@@ -410,6 +418,7 @@ export const sheetImportFile = onCall(OPTS, async (req) => {
   const me = await staff(req);
   const d = req.data ?? {};
   const conf = confOf(d, me);
+  await guardSubject(conf);
   const r = await writeData(cleanGrid(d.grid), conf, null);
   await rememberDefaults(me.uid, conf.settings);
   logger.info("sheetImportFile", {uid: me.uid, type: conf.type, subject: conf.subjectCode});

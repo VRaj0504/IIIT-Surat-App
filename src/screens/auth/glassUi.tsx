@@ -27,17 +27,28 @@ import Animated, {
 } from "react-native-reanimated";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useWebLayout } from "../../utils/useWebLayout";
-import { colors, isDark } from "../../theme/theme";
+import { colors, isDark, themed, onThemeChange } from "../../theme/theme";
 
-export const BG = colors.background;
-export const TEXT = colors.textPrimary;
-export const MUTED = colors.textSecondary;
-export const FAINT = isDark ? "#7E8AA3" : "#8A93A6";
-export const ACCENT = isDark ? "#8AA8F0" : "#0B3D91";
-const BUTTON = isDark ? colors.primary : colors.textPrimary;
-const GLASS = isDark ? "rgba(20,28,46,0.62)" : "rgba(255,255,255,0.62)";
-const GLASS_EDGE = isDark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.95)";
-const BLUR_TINT = isDark ? "dark" : "light";
+export let BG = colors.background;
+export let TEXT = colors.textPrimary;
+export let MUTED = colors.textSecondary;
+export let FAINT = isDark ? "#7E8AA3" : "#8A93A6";
+export let ACCENT = isDark ? "#8AA8F0" : "#0B3D91";
+let BUTTON = isDark ? colors.primary : colors.textPrimary;
+let GLASS = isDark ? "rgba(20,28,46,0.62)" : "rgba(255,255,255,0.62)";
+let GLASS_EDGE = isDark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.95)";
+let BLUR_TINT: "dark" | "light" = isDark ? "dark" : "light";
+onThemeChange(() => {
+  BG = colors.background;
+  TEXT = colors.textPrimary;
+  MUTED = colors.textSecondary;
+  FAINT = isDark ? "#7E8AA3" : "#8A93A6";
+  ACCENT = isDark ? "#8AA8F0" : "#0B3D91";
+  BUTTON = isDark ? colors.primary : colors.textPrimary;
+  GLASS = isDark ? "rgba(20,28,46,0.62)" : "rgba(255,255,255,0.62)";
+  GLASS_EDGE = isDark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.95)";
+  BLUR_TINT = isDark ? "dark" : "light";
+});
 export const MINT = "#2BB8A3";
 export const EASE = Easing.out(Easing.cubic);
 
@@ -314,7 +325,7 @@ export function Footer({ text }: { text: React.ReactNode }) {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => (StyleSheet.create({
   glassShadow: {
     shadowColor: "#1E2A6B",
     shadowOpacity: 0.08,
@@ -322,9 +333,9 @@ const st = StyleSheet.create({
     shadowOffset: { width: 0, height: 10 },
     elevation: 2,
   },
-});
+})));
 
-export const g = StyleSheet.create({
+export const g = themed(() => (StyleSheet.create({
   scroll: { flexGrow: 1, paddingHorizontal: 22, paddingTop: 8, paddingBottom: 18, gap: 20 },
   brandRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   brandIcon: { width: 34, height: 34, borderRadius: 10 },
@@ -383,4 +394,4 @@ export const g = StyleSheet.create({
   note: { fontSize: 12.5, color: MUTED, textAlign: "center", lineHeight: 18 },
   footer: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
   footerText: { fontSize: 12, fontWeight: "500", color: FAINT, flexShrink: 1, textAlign: "center" },
-});
+})));

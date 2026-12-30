@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Alert, TextInput, Switch } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing, radius, typography } from "../theme/theme";
+import { colors, spacing, radius, typography, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import {
   actOnExcusal,
@@ -262,7 +262,7 @@ export default function EventExcusalRequestsScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => (StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.md, paddingBottom: spacing.xl * 2 },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, marginBottom: spacing.md },
@@ -294,4 +294,4 @@ const s = StyleSheet.create({
   signedRemark: { fontSize: 12, color: colors.textSecondary, fontStyle: "italic" },
   remember: { flexDirection: "row", alignItems: "center", gap: 8 },
   rememberText: { fontSize: 13, color: colors.textPrimary },
-});
+})));

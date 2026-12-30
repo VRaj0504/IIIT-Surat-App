@@ -1,7 +1,7 @@
 import React, { memo, useEffect, useMemo, useRef } from "react";
 import { Animated, PanResponder, Platform, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing } from "../../theme/theme";
+import { colors, spacing, themed } from "../../theme/theme";
 
 export type RollStudent = { enrollmentNumber: string; name: string; branch?: string };
 type Mark = "P" | "A";
@@ -153,7 +153,7 @@ export const RollCallCard = memo(function RollCallCard({
   );
 });
 
-const st = StyleSheet.create({
+const st = themed(() => (StyleSheet.create({
   duty: { marginTop: 6, fontSize: 12.5, fontWeight: "800", color: colors.tile.lilac.fg, backgroundColor: colors.tile.lilac.bg, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, overflow: "hidden", textAlign: "center" },
   progressRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginTop: spacing.sm },
   progressText: { fontSize: 18, fontWeight: "800", color: colors.textPrimary },
@@ -193,5 +193,5 @@ const st = StyleSheet.create({
   finishText: { fontSize: 14, fontWeight: "800", color: colors.onPrimary },
   link: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 10, paddingHorizontal: 4, flexShrink: 1 },
   linkText: { fontSize: 14, fontWeight: "700", color: colors.primary },
-});
+})));
 

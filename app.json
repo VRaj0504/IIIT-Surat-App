@@ -101,8 +101,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "CollegeGo needs your photos so you can set a profile picture, scan event posters and attach pictures to lost & found posts.",
-          "cameraPermission": "CollegeGo uses the camera to take a photo for lost & found posts and to scan event posters.",
+          "photosPermission": "CollegeGo needs your photos so you can set a profile picture, scan event posters and attach pictures to complaints and medical leave documents.",
+          "cameraPermission": "CollegeGo uses the camera to take a photo for complaints or medical leave documents and to scan event posters.",
           "microphonePermission": false
         }
       ],

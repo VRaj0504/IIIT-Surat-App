@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { Platform } from 'react-native';
 
 import {
@@ -54,6 +54,17 @@ export function isAllowedEmailDomain(email: string): boolean {
   return email.trim().toLowerCase().endsWith(ALLOWED_EMAIL_DOMAIN);
 }
 
+// A Google account that is not an institute account. These people use the public part of the app (CollegeGo Prep).
+function isNonInstituteGoogleUser(u: User | null): boolean {
+  if (!u) return false;
+  const email = (u.email ?? '').trim().toLowerCase();
+  return (
+    u.providerData.length > 0 &&
+    u.providerData.every((p) => p.providerId === 'google.com') &&
+    !isAllowedEmailDomain(email)
+  );
+}
+
 export type Role = 'student' | 'faculty';
 
 export type Branch = 'CSE' | 'ECE' | 'MNC';
@@ -104,6 +115,8 @@ type AuthContextValue = {
   clearAuthError: () => void;
   logIn: (email: string, password: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
+  signInForPrep: () => Promise<void>;
+  isPublicAccount: boolean;
   completeGoogleProfile: (params: { role: Role; enrollmentNumber?: string }) => Promise<void>;
   logOut: () => Promise<void>;
   updateProfileName: (name: string) => Promise<void>;
@@ -302,6 +315,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [authError, setAuthError] = useState<string | null>(null);
   const clearAuthError = useCallback(() => setAuthError(null), []);
   const [previewRole, setPreviewRoleState] = useState<Role | null>(null);
+  const publicSignInRef = useRef(false);
 
   const setPreviewRole = useCallback(
     (role: Role | null) => {
@@ -361,6 +375,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           firebaseUser.providerData.length > 0 &&
           firebaseUser.providerData.every((p) => p.providerId === 'google.com');
         if (googleOnly && !isAllowedEmailDomain(email)) {
+          // Public CollegeGo Prep users are kept; anyone else with a non-institute Google account is removed as before.
+          let keep = publicSignInRef.current;
+          if (!keep) {
+            try {
+              keep = (await getDoc(doc(db, 'prepUsers', firebaseUser.uid))).exists();
+            } catch {
+              keep = false;
+            }
+          }
+          if (!keep) {
           await deleteUser(firebaseUser).catch(() => signOut(auth).catch(() => {}));
           if (Platform.OS !== 'web' && googleSignInAvailable) {
             await GoogleSignin.signOut().catch(() => {});
@@ -373,12 +397,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setProfileLoadFailed(false);
           setInitializing(false);
           return;
+          }
         }
       }
       setUser(firebaseUser);
       if (firebaseUser) {
         await loadProfile(firebaseUser);
-        registerForPushNotificationsAsync(firebaseUser.uid);
+        if (!isNonInstituteGoogleUser(firebaseUser)) registerForPushNotificationsAsync(firebaseUser.uid);
       } else {
         setProfile(null);
         setProfileLoadFailed(false);
@@ -459,6 +484,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return provider;
   }
 
+  const signInForPrep: AuthContextValue['signInForPrep'] = useCallback(async () => {
+    setAuthError(null);
+    publicSignInRef.current = true;
+    try {
+      if (Platform.OS === 'web') {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        await signInWithPopup(auth, provider);
+        return;
+      }
+      if (!googleSignInAvailable) {
+        throw new Error('Google Sign-In needs a dev build — it isn\'t available in Expo Go.');
+      }
+      await GoogleSignin.hasPlayServices();
+      const response = await GoogleSignin.signIn();
+      if (!isSuccessResponse(response)) {
+        publicSignInRef.current = false;
+        return;
+      }
+      const idToken = response.data.idToken;
+      if (!idToken) throw new Error('Google did not return an ID token. Please try again.');
+      await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
+    } catch (e: any) {
+      publicSignInRef.current = false;
+      const message = friendlyGoogleError(e);
+      if (message === null) return;
+      throw new Error(message);
+    }
+  }, []);
+
   const signInWithGoogle: AuthContextValue['signInWithGoogle'] = useCallback(async () => {
     if (Platform.OS === 'web') {
       setAuthError(null);
@@ -532,8 +587,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logOut = useCallback(async () => {
 
     if (user) {
-      await clearPushToken(user.uid);
+      try {
+        await clearPushToken(user.uid);
+      } catch {
+      }
     }
+    publicSignInRef.current = false;
     await signOut(auth);
     setPreviewRoleState(null);
 
@@ -586,6 +645,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setProfile((prev) => (prev ? { ...prev, inCabin, inCabinAt: new Date() } : prev));
   }, [user]);
 
+  const isPublicAccount = !!user && !profile && !profileLoading && !profileLoadFailed && isNonInstituteGoogleUser(user);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
@@ -598,6 +659,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       clearAuthError,
       logIn,
       signInWithGoogle,
+      signInForPrep,
+      isPublicAccount,
       completeGoogleProfile,
       logOut,
       updateProfileName,
@@ -624,6 +687,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       clearAuthError,
       logIn,
       signInWithGoogle,
+      signInForPrep,
+      isPublicAccount,
       completeGoogleProfile,
       logOut,
       updateProfileName,

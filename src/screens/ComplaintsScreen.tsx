@@ -4,7 +4,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Alert, TextInput, ScrollView,
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing, radius, typography } from "../theme/theme";
+import { colors, spacing, radius, typography, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import { subscribeToAllComplaints, resolveComplaint, Complaint } from "../firebase/complaintService";
 import { KeyboardAwareFlatList } from "../components/KeyboardAware";
@@ -198,7 +198,7 @@ export default function ComplaintsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { flex: 1 },
   listContent: { padding: spacing.md, gap: spacing.sm, paddingBottom: spacing.xl * 2 },
   chipsWrap: { flexGrow: 0, marginTop: spacing.sm, marginBottom: spacing.xs, marginHorizontal: -spacing.md },
@@ -229,4 +229,4 @@ const styles = StyleSheet.create({
   remarkBox: { marginTop: spacing.md, padding: spacing.sm, borderRadius: radius.md, backgroundColor: colors.surfaceAlt },
   remarkLabel: { fontSize: 11.5, fontWeight: "800", color: colors.textSecondary, textTransform: "uppercase", letterSpacing: 0.4 },
   remarkText: { fontSize: 14, color: colors.textPrimary, marginTop: 2 },
-});
+})));

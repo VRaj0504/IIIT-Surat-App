@@ -3,7 +3,7 @@ import { StyleSheet, Text, View, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing, radius, typography, clayShadowSoft } from "../theme/theme";
+import { colors, spacing, radius, typography, clayShadowSoft, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import { orderedComponents, subscribeToMyMarks, type SubjectMarks } from "../firebase/marksService";
 import LoadingSpinner from "../components/LoadingSpinner";
@@ -99,7 +99,7 @@ export default function MarksScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { flex: 1 },
   content: { padding: spacing.md, paddingBottom: spacing.xl * 2 },
   subtitle: { ...typography.caption, color: colors.textSecondary, marginBottom: spacing.md },
@@ -120,4 +120,4 @@ const styles = StyleSheet.create({
   barLow: { backgroundColor: colors.danger },
   score: { width: 74, textAlign: "right", fontWeight: "700", color: colors.textPrimary },
   absent: { color: colors.danger },
-});
+})));

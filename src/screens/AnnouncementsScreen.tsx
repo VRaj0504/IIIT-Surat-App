@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Activity
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing, radius, typography } from "../theme/theme";
+import { colors, spacing, radius, typography, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import SkeletonList from "../components/Skeleton";
 import ScreenHeader from "../components/ScreenHeader";
@@ -298,7 +298,7 @@ export default function AnnouncementsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { flex: 1 },
   headerWrap: { paddingHorizontal: spacing.md, paddingTop: spacing.sm },
   emptyContainer: { alignItems: "center", gap: spacing.sm, paddingVertical: spacing.xl },
@@ -342,4 +342,4 @@ const styles = StyleSheet.create({
   postButtonDisabled: { opacity: 0.6 },
   postButtonText: { color: colors.surface, fontWeight: "700", fontSize: 16 },
   historyHeading: { ...typography.h3, color: colors.textPrimary, marginTop: spacing.md, marginBottom: spacing.xs },
-});
+})));

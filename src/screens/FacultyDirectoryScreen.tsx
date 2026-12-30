@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing, radius, typography } from "../theme/theme";
+import { colors, spacing, radius, typography, themed } from "../theme/theme";
 import { subscribeToFacultyDirectory, FacultyMember } from "../firebase/facultyService";
 import { subscribeToTnpCoordinators, StudentCoordinator } from "../firebase/tnpCoordinatorsService";
 import { isInCabin, cabinSince } from "../utils/cabin";
@@ -423,7 +423,7 @@ export default function FacultyDirectoryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   list: { paddingHorizontal: spacing.md, paddingBottom: spacing.xl * 2, maxWidth: 760, width: "100%", alignSelf: "center" },
@@ -526,4 +526,4 @@ const styles = StyleSheet.create({
   infoText: { fontSize: 14, fontWeight: "600", color: colors.textPrimary, flexShrink: 1 },
   sectionLabel: { fontSize: 12, fontWeight: "800", color: colors.textSecondary, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 4 },
   bodyText: { fontSize: 14.5, color: colors.textPrimary, lineHeight: 21 },
-});
+})));

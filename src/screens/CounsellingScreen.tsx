@@ -13,7 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing, radius, typography } from "../theme/theme";
+import { colors, spacing, radius, typography, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import { NATIONAL_HELPLINES, CAMPUS_CONTACT, EXTERNAL_SUPPORT, CrisisResource } from "../data/crisisResources";
 import {
@@ -105,7 +105,8 @@ export default function CounsellingScreen() {
             <Text style={styles.crisisTitle}>If you're in immediate danger, call now</Text>
             <Text style={styles.crisisSubtitle}>
               The form below is checked periodically, not monitored in real time — for anything urgent, call
-              instead of waiting for a reply here.
+              instead of waiting for a reply here. This service offers support and is not a substitute for professional
+              medical or mental-health care.
             </Text>
             <HelplineRow resource={CAMPUS_CONTACT} />
             {NATIONAL_HELPLINES.map((h) => (
@@ -202,7 +203,7 @@ export default function CounsellingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { flex: 1 },
   content: { padding: spacing.lg, paddingBottom: spacing.xl * 2 },
   header: { ...typography.h2, color: colors.textPrimary, marginBottom: spacing.md },
@@ -303,4 +304,4 @@ const styles = StyleSheet.create({
   historyConcern: { ...typography.caption, fontWeight: "700", color: colors.textPrimary },
   historyStatus: { ...typography.caption, color: colors.primary, fontWeight: "600" },
   historyMessage: { ...typography.caption, color: colors.textSecondary },
-});
+})));

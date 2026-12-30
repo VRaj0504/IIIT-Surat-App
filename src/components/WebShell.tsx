@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, Image, Pressable, StyleSheet, ScrollView, TextInput, Modal, Platform } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing, radius, isDark } from "../theme/theme";
+import { colors, spacing, radius, isDark, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import { useWebLayout } from "../utils/useWebLayout";
 import { useWebBadges, markNoticesSeen } from "../utils/webBadges";
@@ -403,7 +403,7 @@ export default function WebShell({ navigationRef, currentRoute, children }: Prop
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   bannerSlot: { width: "100%", maxWidth: 1180, alignSelf: "center", paddingHorizontal: 24 },
   phoneFrame: { flex: 1, backgroundColor: colors.background, alignItems: "center" },
   phoneColumn: { flex: 1, width: "100%", maxWidth: 640, overflow: "hidden" },
@@ -525,4 +525,4 @@ const styles = StyleSheet.create({
   resultRowActive: { backgroundColor: colors.badge.blue.bg },
   resultIcon: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.surfaceAlt, alignItems: "center", justifyContent: "center" },
   resultText: { flex: 1, fontSize: 15, fontWeight: "700", color: colors.textPrimary },
-});
+})));

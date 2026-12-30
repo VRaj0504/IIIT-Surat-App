@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { View, Text, StyleSheet, ScrollView, Platform, Alert, Linking } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing } from "../theme/theme";
+import { colors, spacing, themed } from "../theme/theme";
 import { usePlus } from "../hooks/usePlus";
 import { PrimaryButton } from "../components/ui";
 import { PREP_FEATURES, PREP_URL, cancelPlus } from "../firebase/plusService";
@@ -87,7 +87,7 @@ export default function PlusScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
   content: { padding: 18, paddingBottom: spacing.xl * 2, gap: 14 },
   hero: { backgroundColor: colors.surface, borderRadius: 26, padding: 22, alignItems: "center" },
@@ -101,4 +101,4 @@ const styles = StyleSheet.create({
   perkSub: { fontSize: 13, fontWeight: "500", color: colors.textSecondary, marginTop: 2 },
   stateTitle: { fontSize: 18, fontWeight: "800", color: colors.textPrimary },
   stateSub: { fontSize: 14, fontWeight: "500", color: colors.textSecondary, marginTop: 4, lineHeight: 20 },
-});
+})));

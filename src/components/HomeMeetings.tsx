@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
-import { colors } from "../theme/theme";
+import { colors, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import { subscribeMyMeetings, type Meeting } from "../firebase/meetingsService";
 import MeetingCard from "./MeetingCard";
@@ -28,7 +28,7 @@ export default function HomeMeetings({ onOpenAll, style }: { onOpenAll: () => vo
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   more: { alignSelf: "flex-start", paddingVertical: 6, marginBottom: 8 },
   moreText: { color: colors.primary, fontWeight: "800", fontSize: 13.5 },
-});
+})));

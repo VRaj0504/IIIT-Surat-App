@@ -7,7 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 import { useRoute, RouteProp } from "@react-navigation/native";
 import { File } from "expo-file-system";
-import { colors, spacing, typography } from "../theme/theme";
+import { colors, spacing, typography, themed } from "../theme/theme";
 import ScreenHeader from "../components/ScreenHeader";
 import { guessMimeType } from "../utils/fileType";
 import type { RootStackParamList } from "../navigation/types";
@@ -97,7 +97,7 @@ export default function FileViewerScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   header: { paddingHorizontal: spacing.md, paddingTop: spacing.sm },
   webview: { flex: 1 },
@@ -106,4 +106,4 @@ const styles = StyleSheet.create({
   btnRow: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 10, marginTop: spacing.md },
   btn: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 999, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   btnText: { fontSize: 14, fontWeight: "700", color: colors.primary },
-});
+})));

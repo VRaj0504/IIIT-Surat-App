@@ -13,7 +13,7 @@ import {
   spacing,
   radius,
   typography,
-  clayShadowSoft,
+  clayShadowSoft, themed,
 } from "../theme/theme";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { academicCalendars, type CalendarEvent } from "../data/academicCalendar";
@@ -171,7 +171,7 @@ export default function AcademicCalendarScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { flex: 1, paddingHorizontal: spacing.md },
   title: { ...typography.h1, color: colors.textPrimary, marginTop: spacing.sm },
   subtitle: {
@@ -229,4 +229,4 @@ const styles = StyleSheet.create({
   },
   duration: { ...typography.caption, color: colors.textSecondary },
   week: { ...typography.caption, color: colors.primary, fontWeight: "700" },
-});
+})));

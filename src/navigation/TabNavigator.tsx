@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Pressable, StyleSheet, Animated, PanResponder, Platform } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Animated, PanResponder, Platform, Easing } from 'react-native';
 import { createBottomTabNavigator, BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors } from '../theme/theme';
+import { colors, themed } from '../theme/theme';
 import type { RootTabParamList } from './types';
 import { useWebLayout } from '../utils/useWebLayout';
 import { tabBarBottom } from '../utils/tabBarSpace';
@@ -46,10 +46,8 @@ function AppTabBar({ state, navigation }: BottomTabBarProps) {
   const placed = useRef(false);
   const dragging = useRef(false);
   const live = useLiveFeatures();
-  const hiddenKey = state.routes.filter((r) => routeOff(r.name, live)).map((r) => r.name).join(',');
-  useEffect(() => {
-    setXs([]);
-  }, [hiddenKey]);
+  const hiddenRef = useRef<Set<number>>(new Set());
+  hiddenRef.current = new Set(state.routes.map((r, i) => (routeOff(r.name, live) && i !== state.index ? i : -1)).filter((i) => i >= 0));
 
   const xsRef = useRef<number[]>([]);
   const indexRef = useRef(state.index);
@@ -75,20 +73,15 @@ function AppTabBar({ state, navigation }: BottomTabBarProps) {
       placed.current = true;
       return;
     }
-    Animated.parallel([
-      Animated.spring(slide, { toValue: x, useNativeDriver: true, damping: 17, stiffness: 210, mass: 0.9 }),
-      Animated.sequence([
-        Animated.timing(stretch, { toValue: 1.28, duration: 110, useNativeDriver: true }),
-        Animated.spring(stretch, { toValue: 1, useNativeDriver: true, damping: 9, stiffness: 260 }),
-      ]),
-    ]).start();
+    stretch.setValue(1);
+    Animated.timing(slide, { toValue: x, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   }, [state.index, xs, slide, stretch]);
 
   const nearest = (x: number) => {
     const list = xsRef.current;
     let best = -1;
     list.forEach((v, i) => {
-      if (v === undefined) return;
+      if (v === undefined || hiddenRef.current.has(i)) return;
       if (best < 0 || Math.abs(v - x) < Math.abs(list[best] - x)) best = i;
     });
     return Math.max(0, best);
@@ -106,10 +99,10 @@ function AppTabBar({ state, navigation }: BottomTabBarProps) {
           startRef.current = list[indexRef.current] ?? list[0];
           hoverRef.current = indexRef.current;
           setHover(indexRef.current);
-          Animated.spring(lift, { toValue: 1.14, useNativeDriver: true, damping: 12, stiffness: 240 }).start();
+
         },
         onPanResponderMove: (_e, g) => {
-          const list = xsRef.current.filter((v) => v !== undefined);
+          const list = xsRef.current.filter((v, i) => v !== undefined && !hiddenRef.current.has(i));
           if (list.length === 0) return;
           const min = Math.min(...list);
           const max = Math.max(...list);
@@ -126,20 +119,14 @@ function AppTabBar({ state, navigation }: BottomTabBarProps) {
           dragging.current = false;
           hoverRef.current = null;
           setHover(null);
-          Animated.parallel([
-            Animated.spring(lift, { toValue: 1, useNativeDriver: true, damping: 12, stiffness: 240 }),
-            Animated.spring(slide, { toValue: xsRef.current[target] ?? 0, useNativeDriver: true, damping: 17, stiffness: 210 }),
-          ]).start();
+          Animated.timing(slide, { toValue: xsRef.current[target] ?? 0, duration: 180, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
           go(target);
         },
         onPanResponderTerminate: () => {
           dragging.current = false;
           hoverRef.current = null;
           setHover(null);
-          Animated.parallel([
-            Animated.spring(lift, { toValue: 1, useNativeDriver: true }),
-            Animated.spring(slide, { toValue: xsRef.current[indexRef.current] ?? 0, useNativeDriver: true }),
-          ]).start();
+          Animated.timing(slide, { toValue: xsRef.current[indexRef.current] ?? 0, duration: 180, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
         },
       }),
     [],
@@ -241,7 +228,7 @@ export default function TabNavigator() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   fade: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: 'transparent', paddingTop: 8, paddingHorizontal: 20 },
   shadow: {
@@ -277,4 +264,4 @@ const styles = StyleSheet.create({
   },
   item: { width: ITEM_W, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', gap: 1 },
   label: { fontSize: 9.5, fontWeight: '700', letterSpacing: 0.1 },
-});
+})));

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import { subscribeToPlus, subscribeToPlusAccess, isEntitled, PlusSub, PLUS_ENABLED } from "../firebase/plusService";
+import { subscribeToPlus, isEntitled, PlusSub, PLUS_ENABLED } from "../firebase/plusService";
 
 export function usePlus() {
   const { profile } = useAuth();
@@ -22,18 +22,4 @@ export function usePlus() {
   }, [uid]);
 
   return { sub, plus: PLUS_ENABLED && isEntitled(sub), loading };
-}
-
-export function usePlusAccess() {
-  const { profile } = useAuth();
-  const uid = profile?.uid;
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (!uid || !PLUS_ENABLED) {
-      setOpen(false);
-      return;
-    }
-    return subscribeToPlusAccess(uid, setOpen);
-  }, [uid]);
-  return open;
 }

@@ -40,7 +40,7 @@ export function toInstituteEmail(id: string): string {
 
 export default function LoginScreen({ onNavigateToSignUp, onNavigateToForgotPassword }: Props) {
   const authScroll = useAuthScroll();
-  const { logIn, signInWithGoogle, authError, clearAuthError } = useAuth();
+  const { logIn, signInWithGoogle, signInForPrep, authError, clearAuthError } = useAuth();
   const [id, setId] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -73,6 +73,19 @@ export default function LoginScreen({ onNavigateToSignUp, onNavigateToForgotPass
       setError(friendlyError(e?.code ?? ""));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handlePrep = async () => {
+    setError(null);
+    clearAuthError();
+    setGoogleLoading(true);
+    try {
+      await signInForPrep();
+    } catch (e: any) {
+      setError(e?.message ?? "Google sign-in failed. Please try again.");
+    } finally {
+      setGoogleLoading(false);
     }
   };
 
@@ -169,13 +182,15 @@ export default function LoginScreen({ onNavigateToSignUp, onNavigateToForgotPass
               ) : null}
             </Animated.View>
 
+            <HintRow text="Not at a college on CollegeGo?" link="Explore CollegeGo Prep" onPress={handlePrep} />
+
             <AgreeLine />
 
             <Reveal delay={400}>
               <Footer
                 text={
                   <>
-                    Only <Text style={{ fontWeight: "700", color: TEXT }}>{ALLOWED_EMAIL_DOMAIN}</Text> accounts can sign in
+                    Campus features need a <Text style={{ fontWeight: "700", color: TEXT }}>{ALLOWED_EMAIL_DOMAIN}</Text> account
                   </>
                 }
               />

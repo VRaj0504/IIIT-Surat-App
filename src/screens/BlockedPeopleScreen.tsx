@@ -2,7 +2,7 @@ import React from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, radius, spacing } from "../theme/theme";
+import { colors, radius, spacing, themed } from "../theme/theme";
 import { confirmAction, notice, unblockUser, useBlockedList } from "../firebase/moderationService";
 import { openSafeUrl } from "../utils/safeLink";
 import { COMMUNITY_GUIDELINES_URL } from "../config/college";
@@ -46,7 +46,7 @@ export default function BlockedPeopleScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
   scroll: { padding: spacing.md, paddingBottom: 120 },
   intro: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, marginBottom: spacing.md },
@@ -67,4 +67,4 @@ const styles = StyleSheet.create({
   btnText: { color: colors.textPrimary, fontWeight: "700", fontSize: 13 },
   link: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: spacing.lg, alignSelf: "center" },
   linkText: { color: colors.primary, fontWeight: "700" },
-});
+})));

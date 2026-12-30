@@ -14,7 +14,7 @@ import {
   spacing,
   radius,
   typography,
-  clayShadowSoft,
+  clayShadowSoft, themed,
 } from "../theme/theme";
 import { getTodayIndex, MealType } from "../data/messMenu";
 import { useMessMenu } from "../firebase/messMenuService";
@@ -113,7 +113,7 @@ export default function MessMenuScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { flex: 1, paddingHorizontal: spacing.md },
   title: {
     ...typography.h1,
@@ -191,4 +191,4 @@ const styles = StyleSheet.create({
   extraName: { ...typography.body, color: colors.textPrimary, fontWeight: "600" },
   extraPrice: { ...typography.body, color: colors.primary, fontWeight: "800" },
   extraPriceUnknown: { ...typography.caption, color: colors.textSecondary, fontWeight: "600" },
-});
+})));

@@ -4,7 +4,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
-import { colors, spacing, radius } from "../theme/theme";
+import { colors, spacing, radius, themed } from "../theme/theme";
 import { Card, EmptyState, FieldLabel, PrimaryButton, Section, Segmented, StatusPill, ui } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -500,7 +500,7 @@ function ClubDetailScreenInner() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   formNew: { fontSize: 13, fontWeight: "800", color: colors.primary },
   formCard: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: spacing.sm },
   formIcon: { width: 38, height: 38, borderRadius: 12, alignItems: "center", justifyContent: "center" },
@@ -561,7 +561,7 @@ const styles = StyleSheet.create({
   manageTitle: { fontSize: 15, fontWeight: "800", color: colors.textPrimary },
   hint: { fontSize: 12, color: colors.textSecondary, marginTop: spacing.sm, lineHeight: 17 },
   error: { fontSize: 13, color: colors.danger, marginBottom: spacing.sm, fontWeight: "600" },
-});
+})));
 
 export default function ClubDetailScreen() {
   const route = useRoute<any>();

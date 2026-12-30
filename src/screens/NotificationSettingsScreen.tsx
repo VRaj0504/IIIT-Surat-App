@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, Switch, ActivityIndicator, ScrollView, Touchabl
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing, radius, typography, clayShadowSoft } from "../theme/theme";
+import { colors, spacing, radius, typography, clayShadowSoft, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import {
   getNotificationPreferences,
@@ -177,7 +177,7 @@ export default function NotificationSettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { flex: 1 },
   scrollContent: { padding: spacing.lg, paddingBottom: spacing.xl },
   intro: {
@@ -223,4 +223,4 @@ const styles = StyleSheet.create({
   chipSelected: { backgroundColor: colors.primary },
   chipText: { ...typography.caption, color: colors.textPrimary, fontWeight: "600" },
   chipTextSelected: { color: colors.onPrimary },
-});
+})));

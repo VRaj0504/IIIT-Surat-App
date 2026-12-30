@@ -50,6 +50,7 @@ import ImportantContactsScreen from "../screens/ImportantContactsScreen";
 import MyDownloadsScreen from "../screens/MyDownloadsScreen";
 import FileViewerScreen from "../screens/FileViewerScreen";
 import AboutScreen from "../screens/AboutScreen";
+import { Platform } from "react-native";
 import PlusScreen from "../screens/PlusScreen";
 import LeavePlannerScreen from "../screens/LeavePlannerScreen";
 import SOSScreen from "../screens/SOSScreen";
@@ -118,7 +119,7 @@ export default function RootNavigator() {
       <Stack.Screen
         name="ScanThaliPass"
         component={ScanThaliPassScreen}
-        options={{ title: "Scan Thali Pass" }}
+        options={{ title: "Scan Pass" }}
       />
       <Stack.Screen
         name="Resources"
@@ -301,7 +302,9 @@ export default function RootNavigator() {
         component={AboutScreen}
         options={{ title: "About" }}
       />
-      <Stack.Screen name="Plus" component={PlusScreen} options={{ title: "CollegeGo Prep" }} />
+      {Platform.OS !== "ios" && (
+        <Stack.Screen name="Plus" component={PlusScreen} options={{ title: "CollegeGo Prep" }} />
+      )}
       <Stack.Screen name="LeavePlanner" component={LeavePlannerScreen} options={{ title: "Leave planner" }} />
       <Stack.Screen
         name="SOS"

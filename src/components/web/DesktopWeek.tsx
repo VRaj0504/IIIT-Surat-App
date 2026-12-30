@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";
-import { colors } from "../../theme/theme";
+import { colors, themed } from "../../theme/theme";
 import type { TimetableSlot } from "../../firebase/timetableService";
 import { expandFaculty } from "../../data/facultyLegend";
 import { mergeContiguousSlots, toMinutes } from "../../utils/timetable";
@@ -183,7 +183,7 @@ export default function DesktopWeek({
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => (StyleSheet.create({
   content: { paddingBottom: 48, paddingTop: 8 },
   grid: { backgroundColor: colors.surface, borderRadius: 22, borderWidth: 1.5, borderColor: colors.border, padding: 16 },
   headRow: { flexDirection: "row", gap: 8, marginBottom: 12 },
@@ -208,4 +208,4 @@ const s = StyleSheet.create({
   empty: { margin: 32, padding: 40, alignItems: "center", gap: 6, backgroundColor: colors.surface, borderRadius: 22, borderWidth: 1.5, borderColor: colors.border },
   emptyTitle: { fontSize: 18, fontWeight: "800", color: colors.textPrimary },
   muted: { fontSize: 14, color: colors.textSecondary },
-});
+})));

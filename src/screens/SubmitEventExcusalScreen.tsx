@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, Alert, Switch, Modal, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing, radius, typography } from "../theme/theme";
+import { colors, spacing, radius, typography, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import LoadingSpinner from "../components/LoadingSpinner";
 import { subscribeToClubs, subscribeToClubEvents, Club, ClubEvent } from "../firebase/clubsService";
@@ -48,12 +48,12 @@ export function excusalWhen(x: { fromDate: string; toDate: string; fullDay?: boo
   return x.fullDay === false && x.fromTime && x.toTime ? `${days} · ${clock12(x.fromTime)}–${clock12(x.toTime)}` : `${days} · full day`;
 }
 
-const STATUS: Record<string, { fg: string; bg: string; label: string }> = {
+const STATUS: Record<string, { fg: string; bg: string; label: string }> = themed(() => ({
   pending: { fg: colors.warning, bg: colors.warningBg, label: "Waiting for signatures" },
   approved: { fg: colors.successFg, bg: colors.successBg, label: "Approved" },
   rejected: { fg: colors.danger, bg: colors.dangerBg, label: "Rejected" },
   withdrawn: { fg: colors.textSecondary, bg: colors.surfaceAlt, label: "Withdrawn" },
-};
+}));
 
 type Picked = RosterSearchResult;
 type Sheet = null | "club" | "category" | "event" | "from" | "to";
@@ -487,7 +487,7 @@ export default function SubmitEventExcusalScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.md, paddingBottom: spacing.xl * 2 },
   helper: { ...typography.caption, color: colors.textSecondary, lineHeight: 18, marginBottom: spacing.md },
@@ -529,4 +529,4 @@ const styles = StyleSheet.create({
   sheet: { backgroundColor: colors.background, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: spacing.lg, gap: 6 },
   sheetTitle: { fontSize: 18, fontWeight: "800", color: colors.textPrimary },
   pasteNote: { fontSize: 13, color: colors.textPrimary, fontWeight: "600", marginBottom: 6 },
-});
+})));

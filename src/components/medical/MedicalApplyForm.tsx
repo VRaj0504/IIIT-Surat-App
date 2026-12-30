@@ -3,7 +3,7 @@ import { hodFor } from "../../utils/deptCode";
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as DocumentPicker from "expo-document-picker";
-import { colors, radius, spacing } from "../../theme/theme";
+import { colors, radius, spacing, themed } from "../../theme/theme";
 import { UserProfile } from "../../context/AuthContext";
 import DateField, { todayIso } from "../DateField";
 import { Card, FieldLabel, PrimaryButton, Section, SelectField, SheetPicker, ui } from "../ui";
@@ -402,7 +402,7 @@ function Info({ label, value }: { label: string; value: string }) {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => (StyleSheet.create({
   warn: { fontSize: 14, color: colors.danger, fontWeight: "600" },
   returned: { flexDirection: "row", gap: 10, backgroundColor: colors.warningBg, borderRadius: radius.lg, padding: spacing.md, marginBottom: spacing.md },
   returnedTitle: { fontSize: 14, fontWeight: "800", color: colors.warning },
@@ -439,4 +439,4 @@ const s = StyleSheet.create({
   add: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1.5, borderStyle: "dashed", borderColor: colors.primary, borderRadius: radius.md, padding: 12, backgroundColor: colors.surface },
   addTitle: { fontSize: 14, fontWeight: "700", color: colors.primary },
   addHint: { fontSize: 12, color: colors.textSecondary },
-});
+})));

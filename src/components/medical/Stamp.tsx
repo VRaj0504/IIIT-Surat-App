@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { colors } from "../../theme/theme";
+import { colors, themed } from "../../theme/theme";
 import { MedicalSign, fmtStamp } from "../../firebase/medicalService";
 import { SignatureView } from "./SignaturePad";
 
@@ -36,7 +36,7 @@ export function SignedBlock({ title, name, sign }: { title: string; name: string
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => (StyleSheet.create({
   stamp: { borderWidth: 2, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 4, transform: [{ rotate: "-6deg" }], alignSelf: "flex-start", backgroundColor: "rgba(255,255,255,0.6)" },
   small: { paddingHorizontal: 7, paddingVertical: 2 },
   label: { fontSize: 15, fontWeight: "900", letterSpacing: 1 },
@@ -47,4 +47,4 @@ const s = StyleSheet.create({
   comment: { fontSize: 13, color: colors.textPrimary, fontStyle: "italic", marginTop: 3 },
   waiting: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
   right: { alignItems: "flex-end", gap: 4 },
-});
+})));

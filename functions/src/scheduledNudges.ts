@@ -137,6 +137,10 @@ export const sendWeeklyAttendancePush = onSchedule(
     const db = getFirestore();
     const today = istDate(0);
     const weekStart = istDate(-6);
+    // The whole week was a break: there is nothing new to report.
+    const overrides = await loadHolidayOverrides(db);
+    const weekdays = [-6, -5, -4, -3, -2].map((n) => istDate(n));
+    if (weekdays.every((d) => getNoClassReason(d) || overrides.has(d))) return;
     // Only this semester's classes count: July-December or January-June.
     const [year, month] = today.split("-").map(Number);
     const semesterStart = `${year}-${month >= 7 ? "07" : "01"}-01`;

@@ -21,7 +21,7 @@ import {
   spacing,
   radius,
   typography,
-  clayShadowSoft,
+  clayShadowSoft, themed,
 } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -440,7 +440,7 @@ export default function PostNoticeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   preview: { marginTop: spacing.lg },
   previewLabel: { fontSize: 11.5, fontWeight: "800", letterSpacing: 0.8, color: colors.textSecondary, marginBottom: 8 },
   previewCard: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, borderWidth: 1, borderColor: colors.border },
@@ -520,4 +520,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.dangerBg,
   },
   deleteBtnText: { color: colors.danger, fontWeight: "700", fontSize: 16 },
-});
+})));

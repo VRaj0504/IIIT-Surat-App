@@ -24,7 +24,7 @@ import Animated, {
   runOnJS,
   Easing,
 } from "react-native-reanimated";
-import { colors, spacing } from "../theme/theme";
+import { colors, spacing, themed, onThemeChange } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import {
   getSosConfig,
@@ -46,8 +46,12 @@ import { KeyboardAwareScrollView } from "../components/KeyboardAware";
 
 const HOLD_MS = 1800;
 const RED = "#DC2626";
-const RED_DARK = colors.dangerText;
-const RED_BG = colors.dangerBg;
+let RED_DARK = colors.dangerText;
+let RED_BG = colors.dangerBg;
+onThemeChange(() => {
+  RED_DARK = colors.dangerText;
+  RED_BG = colors.dangerBg;
+});
 
 const NATIONAL = [
   { name: "Emergency", role: "Police · Fire · Ambulance", phone: "112" },
@@ -115,6 +119,16 @@ export default function SOSScreen() {
     if (!user) return;
     return subscribeToMyActiveSos(user.uid, setActive);
   }, [user]);
+
+  // If the server never reports back on the SMS, stop saying "Sending" and tell the student to act.
+  const [smsLate, setSmsLate] = useState(false);
+  const smsPending = !!active && typeof active.smsSent !== "number";
+  useEffect(() => {
+    setSmsLate(false);
+    if (!smsPending) return;
+    const t = setTimeout(() => setSmsLate(true), 20000);
+    return () => clearTimeout(t);
+  }, [active?.id, smsPending]);
 
   const lastSent = useRef(0);
   useEffect(() => {
@@ -248,20 +262,24 @@ export default function SOSScreen() {
             <Text style={styles.activeTitle}>
               {active.status === "acknowledged"
                 ? `${active.ackBy?.name ?? "A responder"} is on the way`
-                : "Help has been alerted"}
+                : active.smsSent === 0 || smsLate
+                  ? "SOS saved — call for help too"
+                  : "Help has been alerted"}
             </Text>
             <Text style={styles.activeSub}>
               {typeof active.smsSent === "number"
                 ? active.smsSent > 0
                   ? `SMS sent to ${active.smsSent} ${active.smsSent === 1 ? "person" : "people"} — your contacts and the committees. `
                   : "SMS couldn't be sent — tap Text my contacts, and call below. "
-                : "Sending SMS… "}
+                : smsLate
+                  ? "We can't confirm the SMS was sent — tap Text my contacts, and call below. "
+                  : "Sending SMS… "}
               {active.location
                 ? `Sharing your location (updated ${ago(active.location.at)}). Keep this screen open if you can.`
                 : "No location yet — turn location on, or call using the buttons below."}
             </Text>
             <View style={styles.activeBtns}>
-              {contacts.length > 0 && active.smsSent === 0 && (
+              {contacts.length > 0 && (active.smsSent === 0 || smsLate) && (
                 <TouchableOpacity style={styles.whiteBtn} onPress={() => textContacts(active)}>
                   <Ionicons name="chatbubble-ellipses-outline" size={18} color={RED_DARK} />
                   <Text style={styles.whiteBtnText}>Text my contacts</Text>
@@ -278,7 +296,7 @@ export default function SOSScreen() {
             <Text style={styles.lead}>Press and hold for 2 seconds</Text>
             <Text style={styles.leadSub}>
               An SMS with your location goes to your emergency contacts, the medical committee, the hostel committee,
-              the wardens and the doctor.
+              the wardens and the doctor.{"\n"}This is a campus alert, not a replacement for emergency services. In immediate danger, call 112 first.
             </Text>
 
             <View style={styles.types}>
@@ -404,7 +422,7 @@ export default function SOSScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
   scroll: { padding: 18, paddingBottom: spacing.xl * 2 },
 
@@ -497,4 +515,4 @@ const styles = StyleSheet.create({
   smallBtn: { flex: 1, alignItems: "center", paddingVertical: 11, borderRadius: 14, backgroundColor: colors.background },
   smallBtnText: { fontWeight: "800", fontSize: 14, color: colors.textPrimary },
   footnote: { fontSize: 12, fontWeight: "600", color: colors.textSecondary, textAlign: "center", marginTop: 18 },
-});
+})));

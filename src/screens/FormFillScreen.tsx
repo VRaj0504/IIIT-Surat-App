@@ -4,7 +4,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
-import { colors, spacing, radius } from "../theme/theme";
+import { colors, spacing, radius, themed } from "../theme/theme";
 import { Card, EmptyState, FieldLabel, PrimaryButton, Segmented, SelectField, SheetPicker, ui } from "../components/ui";
 import { KeyboardAwareScrollView } from "../components/KeyboardAware";
 import { useAuth } from "../context/AuthContext";
@@ -26,12 +26,12 @@ import {
 type NavProp = NativeStackNavigationProp<RootStackParamList>;
 type FillRoute = RouteProp<RootStackParamList, "FormFill">;
 
-const STATUS_TONE: Record<string, { bg: string; fg: string }> = {
+const STATUS_TONE: Record<string, { bg: string; fg: string }> = themed(() => ({
   submitted: { bg: colors.tile.blue.bg, fg: colors.tile.blue.fg },
   shortlisted: { bg: colors.tile.yellow.bg, fg: colors.tile.yellow.fg },
   selected: { bg: colors.successBg, fg: colors.successFg },
   rejected: { bg: colors.surfaceAlt, fg: colors.textSecondary },
-};
+}));
 
 function deadlineText(f: ClubForm): string | null {
   if (!f.deadline) return null;
@@ -266,7 +266,7 @@ export default function FormFillScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.md, paddingBottom: 60 },
   title: { fontSize: 22, fontWeight: "800", color: colors.textPrimary, letterSpacing: -0.3 },
@@ -289,4 +289,4 @@ const styles = StyleSheet.create({
   error: { color: colors.danger, fontWeight: "700", marginTop: spacing.md },
   withdraw: { alignItems: "center", paddingVertical: 12 },
   withdrawText: { color: colors.danger, fontWeight: "700", fontSize: 14 },
-});
+})));

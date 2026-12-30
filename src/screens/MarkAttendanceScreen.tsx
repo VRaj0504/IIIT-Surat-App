@@ -14,7 +14,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing, radius, typography, clayShadowSoft } from "../theme/theme";
+import { colors, spacing, radius, typography, clayShadowSoft, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import { getAdmissionYears, getClassOptionsForYear, yearOfStudyLabel, ClassOption } from "../firebase/announcementsService";
 import { getCurrentSemester } from "../utils/academicInfo";
@@ -273,9 +273,9 @@ export default function MarkAttendanceScreen() {
       setSubjects([]);
       return;
     }
-    const unsubscribe = subscribeToCurriculum(selectedClass.mainBranch, semester, setSubjects);
+    const unsubscribe = subscribeToCurriculum(selectedClass.mainBranch, semester, setSubjects, selectedYear);
     return () => unsubscribe();
-  }, [selectedClass, semester]);
+  }, [selectedClass, semester, selectedYear]);
 
   useEffect(() => {
     setLecture(1);
@@ -503,6 +503,10 @@ export default function MarkAttendanceScreen() {
 
   const handleSave = async () => {
     if (!profile || !selectedClass || selectedYear === null || !selectedSubject || dateError) return;
+    if (subjects.length && !subjects.some((s) => normCode(s.code) === normCode(selectedSubject.code))) {
+      Alert.alert("Pick the subject again", `${selectedSubject.code} isn't in the ${selectedYear} batch's curriculum for this semester. Choose the subject from the list.`);
+      return;
+    }
     setSaving(true);
     try {
       const spec = selectedSpecialization && selectedSpecialization !== "__ALL__" ? selectedSpecialization : null;
@@ -1018,7 +1022,7 @@ export default function MarkAttendanceScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   lowLine: { flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: spacing.md, marginTop: spacing.sm, paddingVertical: 10, paddingHorizontal: spacing.md, borderRadius: 14, backgroundColor: colors.dangerBg },
   lowLineOk: { backgroundColor: colors.successBg },
   lowLineCompact: { alignSelf: "flex-start", paddingVertical: 6, paddingHorizontal: 12, borderRadius: radius.full, marginTop: spacing.xs },
@@ -1145,4 +1149,4 @@ const styles = StyleSheet.create({
     ...clayShadowSoft,
   },
   saveButtonText: { color: colors.surface, fontWeight: "700", fontSize: 15 },
-});
+})));

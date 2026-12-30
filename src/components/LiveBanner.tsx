@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { colors } from '../theme/theme';
+import { colors, themed } from '../theme/theme';
 import { useLiveFeatures } from '../firebase/liveConfig';
 
 export default function LiveBanner() {
@@ -21,7 +21,7 @@ export default function LiveBanner() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   wrap: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, borderRadius: 14, paddingVertical: 11, paddingHorizontal: 14, marginTop: 12 },
   text: { flex: 1, fontSize: 14, lineHeight: 20, fontWeight: '600' },
-});
+})));

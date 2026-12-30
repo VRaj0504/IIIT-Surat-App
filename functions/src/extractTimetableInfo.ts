@@ -1,10 +1,15 @@
 import {onCall, HttpsError} from "firebase-functions/v2/https";
-import {ImageAnnotatorClient} from "@google-cloud/vision";
+import type {ImageAnnotatorClient} from "@google-cloud/vision";
 import {getFirestore} from "firebase-admin/firestore";
 import {getStorage} from "firebase-admin/storage";
 import {useDailyQuota} from "./quota";
 
-const visionClient = new ImageAnnotatorClient();
+// Loaded on first use: every function shares one bundle, so a top-level import would slow all of them down.
+let visionClient: ImageAnnotatorClient | null = null;
+async function vision(): Promise<ImageAnnotatorClient> {
+  if (!visionClient) visionClient = new (await import("@google-cloud/vision")).ImageAnnotatorClient();
+  return visionClient;
+}
 
 type ExtractTimetableRequest = {
   storagePath: string;
@@ -105,7 +110,7 @@ export const extractTimetableInfo = onCall<ExtractTimetableRequest, Promise<Extr
     const gcsUri = `gs://${getStorage().bucket().name}/${storagePath}`;
 
     try {
-      const [result] = await visionClient.documentTextDetection(gcsUri);
+      const [result] = await (await vision()).documentTextDetection(gcsUri);
       const rawText = result.fullTextAnnotation?.text ?? "";
       const words = extractWords(result.fullTextAnnotation);
 

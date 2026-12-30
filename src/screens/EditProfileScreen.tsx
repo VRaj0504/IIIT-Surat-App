@@ -25,7 +25,7 @@ import {
   colors,
   spacing,
   radius,
-  typography,
+  typography, themed,
 } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import { getCurrentSemester } from "../utils/academicInfo";
@@ -449,7 +449,7 @@ function Locked({ label, value }: { label: string; value: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
   scroll: { paddingHorizontal: 18, paddingTop: spacing.md, paddingBottom: 120 },
 
@@ -583,4 +583,4 @@ const styles = StyleSheet.create({
   modalTitle: { ...typography.h3, color: colors.textPrimary },
   modalList: { marginTop: spacing.sm },
   emptyNote: { ...typography.caption, color: colors.textSecondary, marginVertical: spacing.md, textAlign: "center" },
-});
+})));

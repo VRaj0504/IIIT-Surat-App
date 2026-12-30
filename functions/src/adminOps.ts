@@ -2,8 +2,9 @@ import {onCall, HttpsError, CallableRequest} from "firebase-functions/v2/https";
 import * as logger from "firebase-functions/logger";
 import {getFirestore, FieldValue, Timestamp, DocumentData} from "firebase-admin/firestore";
 import {getAuth, UserRecord} from "firebase-admin/auth";
+import {curriculumDocs, judge, normCode} from "./curriculumScheme";
 
-const OPTS = {region: "asia-south1", memory: "512MiB" as const, timeoutSeconds: 120, maxInstances: 10};
+const OPTS = {region: "asia-south1", memory: "512MiB" as const, timeoutSeconds: 300, maxInstances: 10};
 const DOMAIN = "@iiitsurat.ac.in";
 const BRANCHES = ["CSE", "ECE", "MNC"];
 
@@ -15,7 +16,7 @@ export const APP_FEATURES = [
 export const PORTAL_FEATURES = [
   "resources", "notices", "announcements", "myTimetable", "roster", "attendance", "exams", "quizzes", "examNotices",
   "marks", "grades", "examResults", "examStatus", "cgpa", "sos", "medicalLeaves", "complaints", "timetable", "holidays",
-  "roomCleanup", "classChanges", "curriculum", "messSubscribers", "inboxImports",
+  "roomCleanup", "classChanges", "curriculum", "messSubscribers",
 ];
 const ROLE_KEYS = ["admin", "examCell", "leadership", "complaints", "sosResponders", "organiser", "prepReviewer", "timetableEditor"] as const;
 type RoleKey = typeof ROLE_KEYS[number];
@@ -484,6 +485,109 @@ async function logList(data: Record<string, unknown>) {
   return {rows: s.docs.map(logRow), more: s.size === 50};
 }
 
+type Kind = "attendance" | "marks" | "grades" | "sheetLink";
+const KINDS: {kind: Kind; col: string; sem: string; fields: string[]}[] = [
+  {kind: "attendance", col: "attendanceSessions", sem: "semester", fields: ["branch", "admissionYear", "semester", "subjectCode", "subjectName", "markedByName"]},
+  {kind: "marks", col: "marks", sem: "semester", fields: ["branch", "admissionYear", "semester", "subjectCode", "subjectName", "updatedByName"]},
+  {kind: "grades", col: "grades", sem: "subjectSemester", fields: ["branch", "admissionYear", "subjectSemester", "subjectCode", "subjectName", "enteredByName"]},
+  {kind: "sheetLink", col: "sheetLinks", sem: "semester", fields: ["targets", "admissionYear", "semester", "subjectCode", "subjectName", "ownerName"]},
+];
+const safeCode = (c: string) => normCode(c).replace(/\//g, "-");
+const branchOf = (kind: Kind, x: DocumentData) => kind === "sheetLink" ? String((x.targets ?? [])[0]?.branch ?? "") : String(x.branch ?? "");
+
+type Group = {key: string; kind: Kind; admissionYear: number; branch: string; semester: number; code: string; name: string; count: number; by: string[]; ids: string[]; fix: {code: string; name: string} | null; message: string};
+
+async function scanGroups(only?: {kind: Kind; key: string}): Promise<Group[]> {
+  const docs = await curriculumDocs();
+  const out = new Map<string, Group>();
+  for (const k of KINDS) {
+    if (only && only.kind !== k.kind) continue;
+    const snap = await db().collection(k.col).select(...k.fields).get();
+    for (const d of snap.docs) {
+      const x = d.data();
+      const year = Number(x.admissionYear);
+      const code = normCode(x.subjectCode);
+      const branch = branchOf(k.kind, x);
+      const semester = Number(x[k.sem]) || 0;
+      if (!year || !code) continue;
+      const key = `${k.kind}|${year}|${branch}|${semester}|${code}`;
+      if (only && only.key !== key) continue;
+      let g = out.get(key);
+      if (!g) {
+        const v = judge(docs, {admissionYear: year, branch: branch || null, semester: semester || null, code, name: String(x.subjectName ?? "")});
+        if (v.ok) continue;
+        g = {key, kind: k.kind, admissionYear: year, branch, semester, code, name: String(x.subjectName ?? ""), count: 0, by: [], ids: [], fix: v.fix ? {code: v.fix.code, name: v.fix.name} : null, message: v.message};
+        out.set(key, g);
+      }
+      g.count++;
+      g.ids.push(d.id);
+      const who = String(x.markedByName ?? x.updatedByName ?? x.enteredByName ?? x.ownerName ?? "").trim();
+      if (who && !g.by.includes(who) && g.by.length < 4) g.by.push(who);
+    }
+  }
+  return [...out.values()].sort((a, b) => a.admissionYear - b.admissionYear || a.code.localeCompare(b.code) || a.kind.localeCompare(b.kind));
+}
+
+async function dataChecks() {
+  const groups = await scanGroups();
+  return {rows: groups.map(({ids, ...g}) => g)};
+}
+
+async function moveDoc(col: string, from: string, to: string, patch: Record<string, unknown>, merge?: (old: DocumentData, cur: DocumentData) => DocumentData | null): Promise<"moved" | "conflict"> {
+  const store = db();
+  const src = store.collection(col).doc(from);
+  return store.runTransaction(async (t) => {
+    const [a, b] = await Promise.all([t.get(src), from === to ? Promise.resolve(null) : t.get(store.collection(col).doc(to))]);
+    if (!a.exists) return "moved";
+    if (from === to) {
+      t.update(src, patch);
+      return "moved";
+    }
+    if (b?.exists) {
+      const m = merge ? merge(a.data()!, b.data()!) : null;
+      if (!m) return "conflict";
+      t.set(b.ref, m, {merge: true});
+      t.delete(src);
+      return "moved";
+    }
+    t.set(store.collection(col).doc(to), {...a.data(), ...patch});
+    t.delete(src);
+    return "moved";
+  });
+}
+
+async function dataFix(me: Me, data: Record<string, unknown>) {
+  const kind = str(data.kind, 20) as Kind;
+  const key = str(data.key, 200);
+  const to = normCode(data.to);
+  if (!KINDS.some((k) => k.kind === kind) || !key) throw new HttpsError("invalid-argument", "Pick a row to fix.");
+  const [g] = await scanGroups({kind, key});
+  if (!g) return {fixed: 0, conflicts: 0, note: "Already fixed."};
+  if (!g.fix || g.fix.code !== to) throw new HttpsError("failed-precondition", "There's no single clear match for this subject, so it wasn't changed.");
+  const col = KINDS.find((k) => k.kind === kind)!.col;
+  const patch = {subjectCode: g.fix.code, subjectName: g.fix.name};
+  let fixed = 0;
+  let conflicts = 0;
+  for (const id of g.ids) {
+    let next = id;
+    if (kind === "attendance") {
+      const s = (await db().collection(col).doc(id).get()).data();
+      const prefix = s ? `${s.branch}_${s.admissionYear}_${s.section || "NONE"}_` : "";
+      if (prefix && id.startsWith(prefix + safeCode(g.code) + "_")) next = prefix + safeCode(g.fix.code) + id.slice(prefix.length + safeCode(g.code).length);
+    } else if (kind === "marks" || kind === "grades") {
+      const enc = kind === "marks" ? safeCode(g.code) : g.code;
+      const reg = id.endsWith("_" + enc) ? id.slice(0, -enc.length - 1) : "";
+      if (reg) next = `${reg}_${kind === "marks" ? safeCode(g.fix.code) : g.fix.code}`;
+    }
+    const merge = kind === "marks" ? (old: DocumentData, cur: DocumentData) => ({...patch, components: {...(old.components ?? {}), ...(cur.components ?? {})}}) : undefined;
+    const r = await moveDoc(col, id, next, patch, merge);
+    if (r === "moved") fixed++;
+    else conflicts++;
+  }
+  await log(me, "data.fix", `${kind} ${g.admissionYear} ${g.branch} ${g.code} → ${g.fix.code}`, {fixed, conflicts});
+  return {fixed, conflicts};
+}
+
 export const adminOps = onCall(OPTS, async (req) => {
   const me = await caller(req);
   const data = (req.data ?? {}) as Record<string, unknown>;
@@ -506,6 +610,8 @@ export const adminOps = onCall(OPTS, async (req) => {
   case "featuresGet": return featuresGet();
   case "featuresSet": return featuresSet(me, data);
   case "log": return logList(data);
+  case "dataChecks": return dataChecks();
+  case "dataFix": return dataFix(me, data);
   default: throw new HttpsError("invalid-argument", "Unknown action.");
   }
 });

@@ -342,21 +342,6 @@ service cloud.firestore {
   allow delete: if isAdmin() || (request.auth != null && resource.data.uploadedBy == request.auth.uid);
     }
 
-    match /pendingImports/{importId} {
-      allow read: if isFaculty() || isAdmin();
-      allow create: if false;
-      allow update: if (isFaculty() || isAdmin()) &&
-        request.resource.data.fromEmail == resource.data.fromEmail &&
-        request.resource.data.attachments == resource.data.attachments &&
-        request.resource.data.receivedAt == resource.data.receivedAt;
-      allow delete: if isAdmin();
-    }
-
-    match /emailImportAlerts/{alertId} {
-      allow read: if isFaculty() || isAdmin();
-      allow write: if false;
-    }
-
     match /notices/{noticeId} {
       allow read: if isMember();
       allow create: if isAdmin() || (request.auth != null &&
@@ -1126,6 +1111,11 @@ service cloud.firestore {
     match /subscriptions/{userId} {
       allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
       allow write: if false;
+    }
+
+    // Secret behind each student's rotating pass QR. Only Cloud Functions read or write it.
+    match /passKeys/{uid} {
+      allow read, write: if false;
     }
 
     match /messSubscriptions/{docId} {

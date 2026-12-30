@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { View, Image, StyleSheet, TouchableOpacity, Modal, Pressable } from "react-native";
 import { complaintPhotoUrl } from "../firebase/complaintService";
-import { colors } from "../theme/theme";
+import { colors, themed } from "../theme/theme";
 
 export default function ComplaintPhotos({ paths }: { paths?: string[] | null }) {
   const [urls, setUrls] = useState<string[]>([]);
@@ -37,9 +37,9 @@ export default function ComplaintPhotos({ paths }: { paths?: string[] | null }) 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   row: { flexDirection: "row", gap: 8, marginTop: 8 },
   thumb: { width: 72, height: 72, borderRadius: 12, backgroundColor: colors.surfaceAlt },
   viewer: { flex: 1, backgroundColor: "rgba(0,0,0,0.92)", alignItems: "center", justifyContent: "center" },
   full: { width: "100%", height: "80%" },
-});
+})));

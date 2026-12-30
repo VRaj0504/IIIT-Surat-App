@@ -20,7 +20,7 @@ import {
   spacing,
   radius,
   typography,
-  clayShadowSoft,
+  clayShadowSoft, themed,
 } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -349,7 +349,7 @@ function PostEventScreenInner() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { flex: 1 },
   scrollContent: { flexGrow: 1, padding: spacing.lg },
   title: { ...typography.h1, color: colors.textPrimary },
@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
     borderColor: colors.danger,
   },
   deleteBtnText: { color: colors.danger, fontWeight: "700", fontSize: 16 },
-});
+})));
 
 export default function PostEventScreen() {
   const route = useRoute<any>();

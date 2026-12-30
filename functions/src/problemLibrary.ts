@@ -100,10 +100,9 @@ async function generatedTests(contestId: number, pid: string): Promise<Case[]> {
   if (!hits.length) return [];
   const start = hits[0];
   const end = hits[hits.length - 1] + 1;
-  const rows = await readRows(file, ["problem_id", "input", "output", "test_case_i"], start, end);
+  const rows = await readRows(file, ["problem_id", "input", "output"], start, end);
   return rows
     .filter((r) => str(r.problem_id) === pid)
-    .sort((a, b) => Number(a.test_case_i ?? 0) - Number(b.test_case_i ?? 0))
     .map((r) => ({in: str(r.input), out: str(r.output)}))
     .filter((x) => x.in.length > 0 && x.out.length > 0);
 }

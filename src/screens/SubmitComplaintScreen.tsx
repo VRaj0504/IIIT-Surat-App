@@ -17,7 +17,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { colors, spacing, radius, typography, clayShadowSoft } from "../theme/theme";
+import { colors, spacing, radius, typography, clayShadowSoft, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import { subscribeToFacultyDirectory, FacultyMember } from "../firebase/facultyService";
 import {
@@ -33,11 +33,11 @@ import * as ImagePicker from "expo-image-picker";
 import { Image } from "react-native";
 import ComplaintPhotos from "../components/ComplaintPhotos";
 
-const statusColors: Record<Complaint["status"], string> = {
+const statusColors: Record<Complaint["status"], string> = themed(() => ({
   pending: colors.warning,
   resolved: colors.success,
   rejected: colors.danger,
-};
+}));
 
 const COMPLAINT_CATEGORIES: ComplaintCategory[] = ["Facilities", "Harassment", "Academic", "Other"];
 const DOUBT_CATEGORIES: DoubtCategory[] = ["Coursework", "Exam", "Other"];
@@ -380,7 +380,7 @@ export default function SubmitComplaintScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   photoRow: { flexDirection: "row", gap: 10, flexWrap: "wrap" },
   photoThumb: { width: 88, height: 88, borderRadius: 16, backgroundColor: colors.surfaceAlt },
   photoRemove: { position: "absolute", top: -6, right: -6, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.danger, alignItems: "center", justifyContent: "center" },
@@ -485,4 +485,4 @@ const styles = StyleSheet.create({
   historyRemark: { fontSize: 12, color: colors.textPrimary, marginTop: 4, fontStyle: "italic" },
   statusPill: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.full },
   statusPillText: { fontSize: 11, fontWeight: "700", textTransform: "capitalize" },
-});
+})));

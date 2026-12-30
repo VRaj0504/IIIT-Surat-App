@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, ViewStyle, StyleProp, View } from 'react-native';
-import { colors, radius } from '../theme/theme';
+import { colors, radius, themed } from '../theme/theme';
 
 type GlassCardProps = {
   children: React.ReactNode;
@@ -16,11 +16,11 @@ export default function GlassCard({ children, style }: GlassCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   wrap: {
     borderRadius: radius.lg,
     overflow: 'hidden',
     backgroundColor: colors.surface,
   },
   content: { padding: 0 },
-});
+})));

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
-import { colors, spacing, radius, typography } from "../theme/theme";
+import { colors, spacing, radius, typography, themed } from "../theme/theme";
 import { useAuth } from "../context/AuthContext";
 import {
   CounsellingRequest,
@@ -152,7 +152,7 @@ export default function CounsellingQueueScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { flex: 1, padding: spacing.md },
   header: { ...typography.h2, color: colors.textPrimary, marginBottom: spacing.md },
   emptyText: { ...typography.body, color: colors.textSecondary, marginTop: spacing.lg },
@@ -202,4 +202,4 @@ const styles = StyleSheet.create({
   actionButtonText: { color: colors.surface, fontWeight: "700", fontSize: 13 },
   closeButton: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   closeButtonText: { color: colors.textPrimary, fontWeight: "700", fontSize: 13 },
-});
+})));

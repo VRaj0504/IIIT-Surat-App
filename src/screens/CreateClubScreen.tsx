@@ -20,7 +20,7 @@ import {
   spacing,
   radius,
   typography,
-  clayShadowSoft,
+  clayShadowSoft, themed,
 } from "../theme/theme";
 import { createClub, subscribeToClubs, Club } from "../firebase/clubsService";
 import { KeyboardAwareScrollView } from "../components/KeyboardAware";
@@ -214,7 +214,7 @@ export default function CreateClubScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { flex: 1 },
   scrollContent: { flexGrow: 1, padding: spacing.lg },
   title: { ...typography.h1, color: colors.textPrimary },
@@ -285,4 +285,4 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
   },
   primaryBtnText: { color: colors.onPrimary, fontWeight: "700", fontSize: 16 },
-});
+})));

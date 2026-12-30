@@ -47,6 +47,7 @@ export const deleteMyAccount = onCall({region: "asia-south1"}, async (req) => {
   const delDoc = (path: string) => db.doc(path).delete().catch((e) => console.error(`[deleteMyAccount] ${path}:`, e));
   await Promise.all([
     delDoc(`userBlocks/${uid}`),
+    delDoc(`passKeys/${uid}`),
     delDoc(`prepProgress/${uid}`),
     delDoc(`prepUsers/${uid}`),
     delDoc(`prepMocks/${uid}`),
