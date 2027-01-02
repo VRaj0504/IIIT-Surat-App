@@ -1,7 +1,7 @@
 import {onCall, HttpsError} from "firebase-functions/v2/https";
 import {defineSecret} from "firebase-functions/params";
 import * as logger from "firebase-functions/logger";
-import {geminiJson} from "./gemini";
+import {geminiJson, requireAi} from "./gemini";
 import {useDailyQuota} from "./quota";
 import {callJudge, caller, checkCode, isOrganiserOf, judgeToken, judgeUrl, loadContest, problemOf} from "./contest";
 
@@ -108,6 +108,7 @@ export const contestTests = onCall(OPTS, async (req) => {
 
   if (action === "draft") {
     if (String(p.statement ?? "").trim().length < 20) throw new HttpsError("failed-precondition", "Write the statement, formats and constraints first, then save.");
+    requireAi("You can write this by hand.");
     await useDailyQuota(uid, "contestDraft", 20, "AI drafts");
     const text = [
       `Title: ${p.title ?? ""}`, `Statement:\n${p.statement ?? ""}`, `Input format:\n${p.input ?? ""}`, `Output format:\n${p.output ?? ""}`,
@@ -138,6 +139,7 @@ export const contestTests = onCall(OPTS, async (req) => {
 
   if (action === "reword") {
     if (String(p.statement ?? "").trim().length < 20) throw new HttpsError("failed-precondition", "Write or import the statement first, then save.");
+    requireAi("You can write this by hand.");
     await useDailyQuota(uid, "contestDraft", 20, "AI drafts");
     const text = [`Title: ${p.title ?? ""}`, `Statement:\n${p.statement ?? ""}`, `Input format:\n${p.input ?? ""}`, `Output format:\n${p.output ?? ""}`].join("\n\n").slice(0, 20000);
     try {

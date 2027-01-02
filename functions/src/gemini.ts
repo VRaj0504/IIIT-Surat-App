@@ -1,6 +1,17 @@
 
 
+import {HttpsError} from "firebase-functions/v2/https";
+
 export const GEMINI_MODEL = "gemini-3.6-flash";
+
+// The one switch for every Gemini feature. While it is false nothing is sent to Gemini, so it costs nothing.
+// To bring AI back: change false to true and deploy the functions. Poster and timetable scans don't use Gemini.
+export const AI_ON: boolean = false;
+
+/** Call before counting the daily limit, so a paused feature doesn't use up anyone's tries. */
+export function requireAi(instead = "Please try again later."): void {
+  if (!AI_ON) throw new HttpsError("failed-precondition", `AI help is paused for now. ${instead}`);
+}
 
 export type GeminiPart =
   | {text: string}
@@ -20,6 +31,7 @@ export async function geminiJson(options: {
   systemInstruction?: string;
   maxOutputTokens: number;
 }): Promise<unknown> {
+  requireAi();
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
   const response = await fetch(url, {
@@ -63,6 +75,7 @@ export async function geminiChat(options: {
   systemInstruction: string;
   maxOutputTokens: number;
 }): Promise<string> {
+  requireAi();
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
   const response = await fetch(url, {
     method: "POST",

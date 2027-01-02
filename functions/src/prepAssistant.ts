@@ -2,7 +2,7 @@ import {onCall, HttpsError} from "firebase-functions/v2/https";
 import {defineSecret} from "firebase-functions/params";
 import * as logger from "firebase-functions/logger";
 import {getFirestore} from "firebase-admin/firestore";
-import {geminiChat, GeminiTurn} from "./gemini";
+import {geminiChat, GeminiTurn, requireAi} from "./gemini";
 import {useDailyQuota} from "./quota";
 
 const geminiKey = defineSecret("GEMINI_API_KEY");
@@ -62,6 +62,7 @@ export const prepAssistant = onCall<Req, Promise<{reply: string}>>(
   {region: "asia-south1", secrets: [geminiKey], memory: "256MiB", timeoutSeconds: 60, maxInstances: 10},
   async (request) => {
     if (!request.auth) throw new HttpsError("unauthenticated", "Sign in to use the assistant.");
+    requireAi("You can still practise the round without the assistant.");
     const uid = request.auth.uid;
     const user = await getFirestore().collection("users").doc(uid).get();
     const guest = user.exists || request.auth.token.email_verified !== true ? null : await getFirestore().collection("prepUsers").doc(uid).get();

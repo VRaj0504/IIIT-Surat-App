@@ -7,7 +7,7 @@ import {
   attendanceColumns, cell, colIndex, colLetter, findLayout, guessBlank, isAbsentCell, marksColumns, matchIds, shapeGrid, suggestComponent, suggestMax, tokensOf,
   type Grid, type Layout, type Settings, type Student,
 } from "./sheetParse";
-import {geminiJson} from "./gemini";
+import {geminiJson, requireAi} from "./gemini";
 import {useDailyQuota} from "./quota";
 import {checkSubject} from "./curriculumScheme";
 
@@ -217,6 +217,7 @@ export const sheetPreview = onCall(OPTS, async (req) => {
 
 export const sheetAiRead = onCall({...OPTS, secrets: [geminiKey]}, async (req) => {
   const me = await staff(req);
+  requireAi("Use \"Adjust how it reads the sheet\" to set it by hand.");
   await useDailyQuota(me.uid, "sheetAiRead", 25, "AI sheet reads");
   const {grid} = await loadGrid(req.data);
   const kind = req.data?.type === "marks" ? "marks" : "attendance";

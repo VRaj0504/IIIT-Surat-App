@@ -2,7 +2,7 @@ import {onCall, HttpsError, CallableRequest} from "firebase-functions/v2/https";
 import {defineSecret} from "firebase-functions/params";
 import * as logger from "firebase-functions/logger";
 import {getFirestore} from "firebase-admin/firestore";
-import {geminiJson} from "./gemini";
+import {geminiJson, requireAi} from "./gemini";
 import {useDailyQuota} from "./quota";
 
 const geminiKey = defineSecret("GEMINI_API_KEY");
@@ -37,6 +37,7 @@ export const prepHint = onCall(
   {region: REGION, secrets: [geminiKey], memory: "256MiB", timeoutSeconds: 40, maxInstances: 10},
   async (req) => {
     const {uid, plus} = await prepUser(req);
+    requireAi();
     const title = typeof req.data?.title === "string" ? req.data.title.trim().slice(0, 150) : "";
     const link = typeof req.data?.link === "string" ? req.data.link.trim().slice(0, 300) : "";
     const level = [1, 2, 3].includes(Number(req.data?.level)) ? Number(req.data.level) : 1;
@@ -70,6 +71,7 @@ export const resumeCheck = onCall(
   {region: REGION, secrets: [geminiKey], memory: "512MiB", timeoutSeconds: 90, maxInstances: 5},
   async (req) => {
     const {uid, plus} = await prepUser(req);
+    requireAi();
     if (!plus) throw new HttpsError("permission-denied", "Resume check is part of CollegeGo Plus.");
     const pdf = typeof req.data?.pdf === "string" ? req.data.pdf : "";
     if (!pdf || pdf.length > 4_000_000 || !/^[A-Za-z0-9+/=]+$/.test(pdf.slice(0, 200))) {
